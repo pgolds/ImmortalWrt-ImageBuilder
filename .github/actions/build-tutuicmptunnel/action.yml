@@ -1,5 +1,5 @@
 name: Build tutuicmptunnel packages
-description: Build IPKs with the matching ImmortalWrt 24.10 SDK
+description: Build IPKs or APKs with the matching ImmortalWrt 24.10 or 25.12 SDK
 inputs:
   version:
     description: ImmortalWrt release

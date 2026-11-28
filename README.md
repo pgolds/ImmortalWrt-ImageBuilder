@@ -59,6 +59,7 @@ ISO在虚拟机引导后 跑码结束后，在命令行输入 `ddd` 按提示 �
 
 ## tutuicmptunnel kmod 集成
 N1、Redmi AX6 和 RPi 4 的 24.10 workflow 已加入可选的 kmod 构建。
+Redmi AX6 的 25.12 workflow 也已接入，使用 25.12.2 SDK 构建 APK。
 N1 启用时同时重编内核和模块，不能跳过 ImageBuilder。
 详见 [构建方式与验证说明](TUTUICMPTUNNEL.md)。
 

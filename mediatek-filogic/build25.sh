@@ -61,6 +61,8 @@ PACKAGES="$PACKAGES luci-i18n-filemanager-zh-cn"
 # ======== shell/apk-custom-packages.sh =======
 PACKAGES="$PACKAGES $CUSTOM_PACKAGES"
 
+TUTUICMPTUNNEL_FORMAT=apk
+source shell/include-tutuicmptunnel.sh || exit 1
 
 # 判断是否需要编译 Docker 插件
 if [ "$INCLUDE_DOCKER" = "yes" ]; then

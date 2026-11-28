@@ -1,14 +1,26 @@
 # tutuicmptunnel kmod
 
-在以下 **24.10** workflow 中新增了默认勾选的 `enable_tutuicmptunnel`：
+以下 workflow 提供默认勾选的 `enable_tutuicmptunnel`：
 
 | Workflow | 机型 | 构建方式 |
 | --- | --- | --- |
 | Build 24.10.x Wireless Router | `redmi_ax6` / `redmi_ax6-stock` | `24.10.6`、`qualcommax/ipq807x` SDK |
+| Build 25.12.x Wireless Router | `redmi_ax6` / `redmi_ax6-stock` | `25.12.2`、`qualcommax/ipq807x` SDK，生成 APK |
 | Build 24.10.x RaspBerryPi | `rpi-4` | 所选 `luci_version`、`bcm27xx/bcm2711` SDK |
 | Build 24.10.x N1 | N1 | 所选 `luci_version` 的 `armsr/armv8` SDK 构建用户工具；Flippy 源码同时构建内核与模块 |
 
-其他 profile 不集成；关闭此选项沿用原构建流程。本次未修改 25.12/APK workflow。
+其他 profile 不集成；关闭此选项沿用原构建流程。
+N1 和 RPi 4 目前仍只有 24.10 workflow，本次未新增这两种设备的 25.x 构建入口。
+
+## 25.12 APK
+
+25.12 无线 workflow 的 SDK 版本与现有 ImageBuilder 的 `25.12.2` 标签一致。
+SDK 必须启用 `CONFIG_USE_APK=y`，编译输出为 `tutuicmptunnel-<版本>.apk`
+和 `kmod-tutuicmptunnel-<版本>.apk`；不会重命名或复用 24.10 IPK。
+以后升级该 workflow 的 AX6 ImageBuilder 版本时，需同步修改 SDK 步骤的版本。
+
+使用 ImageBuilder 自带的本地 APK 仓库索引与签名流程，不关闭签名或内核依赖检查。
+APK 在 `apk-prepare-packages.sh` 清理包目录后注入；缺少任一包或存在多个候选时直接失败。
 
 ## 固件内容
 
@@ -54,6 +66,8 @@ bash tests/n1-tutuicmptunnel.sh
 ```
 
 SDK 校验下载文件的 SHA-256；ImageBuilder 安装 SDK kmod 时保留内核依赖检查。
+逻辑测试涵盖 24.10 IPK 和 25.12 APK、格式隔离、缺包及错误 SDK 配置；
+SDK 下载、编译过程使用模拟，不代表已完成 25.12 的真实交叉编译。
 N1 检查源代码版本、模块 vermagic、模块归档内容和内核包 SHA-256。
 完整编译、设备启动和隧道连通性需要在 GitHub Actions 和实际设备上验证。
 
@@ -71,6 +85,8 @@ dmesg | grep -i tutu
 - [OpenWrt 软件包构建说明及 Makefile](https://github.com/hrimfaxi/openwrt-tutuicmptunnel-kmod)
 - [模块及用户工具源码](https://github.com/hrimfaxi/tutuicmptunnel-kmod)
 - [ImmortalWrt SDK 内核构建文件清单](https://github.com/immortalwrt/immortalwrt/blob/openwrt-24.10/target/sdk/Makefile)
+- [25.12 APK 命名与打包规则](https://github.com/immortalwrt/immortalwrt/blob/openwrt-25.12/include/package-pack.mk)
+- [25.12 ImageBuilder 本地 APK 索引、签名与安装流程](https://github.com/immortalwrt/immortalwrt/blob/openwrt-25.12/target/imagebuilder/files/Makefile)
 - [Flippy 内核配置与构建脚本](https://github.com/unifreq/arm64-kernel-configs)
 - [N1 打包脚本](https://github.com/unifreq/openwrt_packit/blob/master/mk_s905d_n1.sh)
 - [Flippy 模块、boot、DTB 和 headers 打包格式](https://github.com/unifreq/arm64-kernel-configs/blob/main/kernel_scripts/post-kernel.sh)

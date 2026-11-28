@@ -5,7 +5,18 @@ version=${1:?Usage: build-tutuicmptunnel.sh version target output [n1]}
 target=${2:?Missing target}
 output=$(realpath -m "${3:?Missing output directory}")
 mode=${4:-sdk}
-[[ "$version" =~ ^24\.10\.[0-9]+$ ]] || { echo "Only 24.10 IPK SDKs are supported." >&2; exit 1; }
+if [[ "$version" =~ ^24\.10\.[0-9]+$ ]]; then
+    tools_pattern='tutuicmptunnel_*.ipk'
+    modules_pattern='kmod-tutuicmptunnel_*.ipk'
+elif [[ "$version" =~ ^25\.12\.[0-9]+$ ]]; then
+    # APK names use a hyphen before the version, unlike IPK names.
+    # https://github.com/immortalwrt/immortalwrt/blob/openwrt-25.12/include/package-pack.mk
+    tools_pattern='tutuicmptunnel-[0-9]*.apk'
+    modules_pattern='kmod-tutuicmptunnel-[0-9]*.apk'
+else
+    echo "Only 24.10 IPK and 25.12 APK SDKs are supported." >&2
+    exit 1
+fi
 case "$target:$mode" in
     bcm27xx/bcm2711:sdk|qualcommax/ipq807x:sdk|armsr/armv8:n1) ;;
     *) echo "Unsupported target/mode: $target:$mode" >&2; exit 1 ;;
@@ -48,13 +59,17 @@ if [[ "$mode" == sdk ]]; then
     printf 'CONFIG_PACKAGE_kmod-tutuicmptunnel=m\n' >> .config
 fi
 make defconfig
+if [[ "$version" == 25.12.* ]] && ! grep -qx 'CONFIG_USE_APK=y' .config; then
+    echo "The 25.12 SDK must have CONFIG_USE_APK=y." >&2
+    exit 1
+fi
 make -j"$(nproc)" package/tutuicmptunnel/compile V=s
 
-mapfile -t tools < <(find bin -type f -name 'tutuicmptunnel_*.ipk')
+mapfile -t tools < <(find bin -type f -name "$tools_pattern")
 [[ ${#tools[@]} == 1 ]] || { echo "Missing or ambiguous userspace package." >&2; exit 1; }
 cp "${tools[0]}" "$output/"
 if [[ "$mode" == sdk ]]; then
-    mapfile -t modules < <(find bin -type f -name 'kmod-tutuicmptunnel_*.ipk')
+    mapfile -t modules < <(find bin -type f -name "$modules_pattern")
     [[ ${#modules[@]} == 1 ]] || { echo "Missing or ambiguous kernel package." >&2; exit 1; }
     cp "${modules[0]}" "$output/"
 else

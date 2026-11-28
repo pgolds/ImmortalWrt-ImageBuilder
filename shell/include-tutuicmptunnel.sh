@@ -8,12 +8,21 @@ case "${TUTUICMPTUNNEL_N1:-false}:$PROFILE" in
     *) echo "tutuicmptunnel is not enabled for profile $PROFILE." >&2; return 1 ;;
 esac
 _tutu_dir=${TUTUICMPTUNNEL_PACKAGES_DIR:-/home/build/immortalwrt/tutuicmptunnel-packages}
-_tutu_tools=("$_tutu_dir"/tutuicmptunnel_*.ipk)
+case "${TUTUICMPTUNNEL_FORMAT:-ipk}" in
+    ipk)
+        _tutu_tools=("$_tutu_dir"/tutuicmptunnel_*.ipk)
+        _tutu_modules=("$_tutu_dir"/kmod-tutuicmptunnel_*.ipk)
+        ;;
+    apk)
+        _tutu_tools=("$_tutu_dir"/tutuicmptunnel-[0-9]*.apk)
+        _tutu_modules=("$_tutu_dir"/kmod-tutuicmptunnel-[0-9]*.apk)
+        ;;
+    *) echo "Unsupported tutuicmptunnel package format." >&2; return 1 ;;
+esac
 if [[ ${#_tutu_tools[@]} != 1 || ! -f "${_tutu_tools[0]}" ]]; then
     echo "Missing or ambiguous tutuicmptunnel userspace package." >&2
     return 1
 fi
-_tutu_modules=("$_tutu_dir"/kmod-tutuicmptunnel_*.ipk)
 if [[ "${TUTUICMPTUNNEL_N1:-false}" == true ]]; then
     if [[ ! -f "$_tutu_dir/mode" || "$(cat "$_tutu_dir/mode")" != n1 || -f "${_tutu_modules[0]}" ]]; then
         echo "N1 requires the userspace-only package, not an SDK kmod." >&2
