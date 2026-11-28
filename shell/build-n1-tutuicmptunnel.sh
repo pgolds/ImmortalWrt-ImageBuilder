@@ -83,12 +83,13 @@ docker run --rm --platform linux/arm64 \
             -d "/boot/initrd.img-$KERNEL_RELEASE" "/boot/uInitrd-$KERNEL_RELEASE"
     '
 [[ -s "$work/boot/uInitrd-$release" ]]
-tar -czf "$output/boot-$release.tar.gz" -C "$work/boot" \
+# The packer extracts boot files onto FAT, which cannot restore runner UID/GID.
+tar --owner=0 --group=0 --numeric-owner -czf "$output/boot-$release.tar.gz" -C "$work/boot" \
     "vmlinuz-$release" "System.map-$release" "config-$release" \
     "initrd.img-$release" "uInitrd-$release"
-tar -czf "$output/modules-$release.tar.gz" -C "$work/modules/lib/modules" "$release"
+tar --owner=0 --group=0 --numeric-owner -czf "$output/modules-$release.tar.gz" -C "$work/modules/lib/modules" "$release"
 find arch/arm64/boot/dts/amlogic -name '*.dtb' -printf '%P\n' > "$work/dtb-list"
-tar -czf "$output/dtb-amlogic-$release.tar.gz" -C arch/arm64/boot/dts/amlogic -T "$work/dtb-list"
+tar --owner=0 --group=0 --numeric-owner -czf "$output/dtb-amlogic-$release.tar.gz" -C arch/arm64/boot/dts/amlogic -T "$work/dtb-list"
 tar -tzf "$output/modules-$release.tar.gz" > "$work/module-list"
 grep -Fx "$release/extra/tutuicmptunnel.ko" "$work/module-list"
 printf 'kernel=%s@%s\nconfig=%s@%s\nrelease=%s\n' "$repo" "$source_ref" \
