@@ -489,6 +489,10 @@ on:
         description: "请设置路由器的管理地址 格式:192.168.x.1 或 10.x.x.1"
         required: true
         default: "192.168.100.1"
+      enable_tutuicmptunnel:
+        description: "集成 tutuicmptunnel kmod（仅 Redmi AX6）"
+        type: boolean
+        default: true
       enable_store:
         description: "集成 store 商店"
         required: false
@@ -529,6 +533,13 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+
+      - name: Build tutuicmptunnel for Redmi AX6
+        if: ${{ inputs.enable_tutuicmptunnel && (inputs.profile == 'redmi_ax6' || inputs.profile == 'redmi_ax6-stock') }}
+        uses: ./.github/actions/build-tutuicmptunnel
+        with:
+          version: 24.10.6
+          target: qualcommax/ipq807x
 
       - name: Set executable permissions
         run: |
@@ -644,9 +655,11 @@ jobs:
               -v "${{ github.workspace }}/custom:/home/build/immortalwrt/files/etc/config" \
               -v "${{ github.workspace }}/arch/arch.conf:/home/build/immortalwrt/files/etc/opkg/arch.conf" \
               -v "${{ github.workspace }}/shell:/home/build/immortalwrt/shell" \
+              -v "${{ github.workspace }}/tutuicmptunnel-packages:/home/build/immortalwrt/tutuicmptunnel-packages:ro" \
               -v "${{ github.workspace }}/mediatek-filogic/build24.sh:/home/build/immortalwrt/build.sh" \
               -e PROFILE=$profile \
               -e INCLUDE_DOCKER=$include_docker \
+              -e INCLUDE_TUTUICMPTUNNEL=${{ inputs.enable_tutuicmptunnel && (inputs.profile == 'redmi_ax6' || inputs.profile == 'redmi_ax6-stock') }} \
               -e ENABLE_PPPOE=${{ inputs.enable_pppoe }} \
               -e PPPOE_ACCOUNT=${{ inputs.pppoe_account }} \
               -e PPPOE_PASSWORD=${{ inputs.pppoe_password }} \

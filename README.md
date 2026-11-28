@@ -57,6 +57,11 @@ ISO在虚拟机引导后 跑码结束后，在命令行输入 `ddd` 按提示 �
 - [视频教学参考 精准空降到 13:46 ](https://www.bilibili.com/video/BV1DQXVYFENr/?share_source=copy_web&vd_source=0bb92241fb28a55c32c2e5132116b594&t=826)
 - 这是一个值得推广的方法 真心希望你能吸收、学会 费了很大心思的。没错、从今往后 [任何OpenWrt都有安装器了](https://github.com/wukongdaily/img-installer)
 
+## tutuicmptunnel kmod 集成
+N1、Redmi AX6 和 RPi 4 的 24.10 workflow 已加入可选的 kmod 构建。
+N1 启用时同时重编内核和模块，不能跳过 ImageBuilder。
+详见 [构建方式与验证说明](TUTUICMPTUNNEL.md)。
+
 ## 如何查询imm仓库内有哪些插件
 https://mirrors.sjtug.sjtu.edu.cn/immortalwrt/releases/24.10.4/packages/x86_64/luci/
 ## 如何查询imm仓库外目前可以集成哪些插件

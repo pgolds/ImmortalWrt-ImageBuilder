@@ -145,6 +145,10 @@ on:
           - 6.12.62
           - 6.12.65
           
+      enable_tutuicmptunnel:
+        description: "集成 tutuicmptunnel（同时重编 Flippy 内核，不支持跳过 ImageBuilder）"
+        type: boolean
+        default: true
       include_docker:
         description: |
           是否编译 Docker 插件
@@ -187,9 +191,42 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 360
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+
+      - name: Validate tutuicmptunnel build mode
+        if: ${{ inputs.enable_tutuicmptunnel && inputs.skip_imagebuilder }}
+        run: |
+          echo "::error::tutuicmptunnel requires ImageBuilder. Disable skip_imagebuilder or disable tutuicmptunnel."
+          exit 1
+
+      - name: Build tutuicmptunnel userspace for N1
+        if: ${{ inputs.enable_tutuicmptunnel }}
+        uses: ./.github/actions/build-tutuicmptunnel
+        with:
+          version: ${{ inputs.luci_version }}
+          target: armsr/armv8
+          mode: n1
+
+      - name: Set up arm64 emulation for initramfs
+        if: ${{ inputs.enable_tutuicmptunnel }}
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Build N1 kernel and tutuicmptunnel module together
+        if: ${{ inputs.enable_tutuicmptunnel }}
+        env:
+          N1_KERNEL_VERSION: ${{ inputs.openwrt_kernel }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y gcc-aarch64-linux-gnu bc libelf-dev cpio kmod jq
+          sudo mkdir -p "/opt/kernel/stable/$N1_KERNEL_VERSION"
+          sudo chown "$(id -u):$(id -g)" "/opt/kernel/stable/$N1_KERNEL_VERSION"
+          bash shell/build-n1-tutuicmptunnel.sh "$N1_KERNEL_VERSION" \
+            "$GITHUB_WORKSPACE/tutuicmptunnel-packages" "/opt/kernel/stable/$N1_KERNEL_VERSION"
 
       - name: Set executable permissions
         run: chmod +x ${{ github.workspace }}/n1/build.sh
@@ -232,11 +269,14 @@ jobs:
               -v "${{ github.workspace }}/files/etc/uci-defaults:/home/build/immortalwrt/files/etc/uci-defaults" \
               -v "${{ github.workspace }}/arch/arch.conf:/home/build/immortalwrt/files/etc/opkg/arch.conf" \
               -v "${{ github.workspace }}/shell:/home/build/immortalwrt/shell" \
+              -v "${{ github.workspace }}/tutuicmptunnel-packages:/home/build/immortalwrt/tutuicmptunnel-packages:ro" \
               -v "${{ github.workspace }}/n1/banner:/home/build/immortalwrt/files/mnt/banner" \
               -v "${{ github.workspace }}/n1/imm.config:/home/build/immortalwrt/.config" \
               -v "${{ github.workspace }}/n1/build.sh:/home/build/immortalwrt/build.sh" \
               -e PROFILE=$profile \
               -e INCLUDE_DOCKER=$include_docker \
+              -e INCLUDE_TUTUICMPTUNNEL=${{ inputs.enable_tutuicmptunnel }} \
+              -e TUTUICMPTUNNEL_N1=true \
               -e ROOTFS_PARTSIZE=$rootfs_partsize \
               immortalwrt/imagebuilder:armsr-armv8-openwrt-${luci_version} /bin/bash /home/build/immortalwrt/build.sh
           done

@@ -80,6 +80,8 @@ PACKAGES="$PACKAGES openssh-sftp-server"
 # 合并imm仓库以外的第三方插件
 PACKAGES="$PACKAGES $CUSTOM_PACKAGES"
 
+source shell/include-tutuicmptunnel.sh || exit 1
+
 # 判断是否需要编译 Docker 插件
 if [ "$INCLUDE_DOCKER" = "yes" ]; then
     PACKAGES="$PACKAGES luci-i18n-dockerman-zh-cn"
