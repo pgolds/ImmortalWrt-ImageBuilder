@@ -63,7 +63,13 @@ if [[ "$version" == 25.12.* ]] && ! grep -qx 'CONFIG_USE_APK=y' .config; then
     echo "The 25.12 SDK must have CONFIG_USE_APK=y." >&2
     exit 1
 fi
-make -j"$(nproc)" package/tutuicmptunnel/compile V=s
+compile_args=()
+if [[ "$mode" == n1 ]]; then
+    # Keep the pinned sources for the subsequent Flippy module build.
+    # https://github.com/immortalwrt/immortalwrt/blob/openwrt-24.10/include/package.mk
+    compile_args+=(CONFIG_AUTOREMOVE=)
+fi
+make -j"$(nproc)" package/tutuicmptunnel/compile V=s "${compile_args[@]}"
 
 mapfile -t tools < <(find bin -type f -name "$tools_pattern")
 [[ ${#tools[@]} == 1 ]] || { echo "Missing or ambiguous userspace package." >&2; exit 1; }
