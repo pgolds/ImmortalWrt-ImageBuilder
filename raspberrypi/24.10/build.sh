@@ -48,6 +48,11 @@ sed -i "1i\
 arch aarch64_generic 10\n\
 arch $CPU_ARCH 15" repositories.conf
 
+# The store's ARM64 userspace packages use the Cortex-A53 architecture tag.
+if [ "$PROFILE" = "rpi-4" ]; then
+  sed -i '1i arch aarch64_cortex-a53 12' repositories.conf
+fi
+
 # 修改树莓派 repositories.conf 仓库路径，使通用包使用 aarch64_generic，并动态填 LUCI_VERSION
 sed -i -E "s|(src/gz immortalwrt_base .*aarch64_cortex-a[0-9]+)/base|src/gz immortalwrt_base https://downloads.immortalwrt.org/releases/$LUCI_VERSION/packages/aarch64_generic/base|" repositories.conf
 sed -i -E "s|(src/gz immortalwrt_luci .*aarch64_cortex-a[0-9]+)/luci|src/gz immortalwrt_luci https://downloads.immortalwrt.org/releases/$LUCI_VERSION/packages/aarch64_generic/luci|" repositories.conf
