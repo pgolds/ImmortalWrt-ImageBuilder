@@ -63,6 +63,10 @@ Redmi AX6 的 25.12 workflow 也已接入，使用 25.12.2 SDK 构建 APK。
 N1 启用时同时重编内核和模块，不能跳过 ImageBuilder。
 详见 [构建方式与验证说明](TUTUICMPTUNNEL.md)。
 
+AX6 25.12 构建若缺少 EasyTier APK，会从 EasyTier 官方 v2.6.4 发布包补充
+所选的 `easytier-noweb` 核心和 LuCI 包，不集成完整版 `easytier`，
+并校验 SHA-256；关闭对应插件后不会下载。
+
 ## 如何查询imm仓库内有哪些插件
 https://mirrors.sjtug.sjtu.edu.cn/immortalwrt/releases/24.10.4/packages/x86_64/luci/
 ## 如何查询imm仓库外目前可以集成哪些插件

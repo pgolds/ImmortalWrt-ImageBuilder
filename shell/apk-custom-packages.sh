@@ -54,7 +54,14 @@ CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-i18n-ddns-go-zh-cn"
 #CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-i18n-nps-zh-cn"
 #CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-i18n-xfrpc-zh-cn"
 # Easytier
-CUSTOM_PACKAGES="$CUSTOM_PACKAGES easytier luci-app-easytier"
+case "${PROFILE:-}" in
+  redmi_ax6|redmi_ax6-stock)
+    CUSTOM_PACKAGES="$CUSTOM_PACKAGES easytier-noweb luci-app-easytier"
+    ;;
+  *)
+    CUSTOM_PACKAGES="$CUSTOM_PACKAGES easytier luci-app-easytier"
+    ;;
+esac
 # 网盘聚合
 #CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-i18n-openlist-zh-cn"
 # 文件管理

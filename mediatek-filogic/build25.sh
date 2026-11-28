@@ -61,6 +61,8 @@ PACKAGES="$PACKAGES luci-i18n-filemanager-zh-cn"
 # ======== shell/apk-custom-packages.sh =======
 PACKAGES="$PACKAGES $CUSTOM_PACKAGES"
 
+bash shell/prepare-easytier-apk.sh "$PROFILE" "$PACKAGES" || exit 1
+
 TUTUICMPTUNNEL_FORMAT=apk
 source shell/include-tutuicmptunnel.sh || exit 1
 
