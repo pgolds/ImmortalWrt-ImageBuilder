@@ -56,6 +56,7 @@ arch aarch64_cortex-a53 15' repositories.conf
 # 合并imm仓库以外的第三方插件
 PACKAGES="$PACKAGES $CUSTOM_PACKAGES"
 source shell/include-tutuicmptunnel.sh || exit 1
+source shell/include-udp2raw.sh || exit 1
 
 # 若构建openclash 则添加内核
 if echo "$PACKAGES" | grep -q "luci-app-openclash"; then

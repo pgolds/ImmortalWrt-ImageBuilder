@@ -67,6 +67,13 @@ AX6 25.12 构建若缺少 EasyTier APK，会从 EasyTier 官方 v2.6.4 发布包
 所选的 `easytier-noweb` 核心和 LuCI 包，不集成完整版 `easytier`，
 并校验 SHA-256；关闭对应插件后不会下载。
 
+## udp2raw 集成
+N1、Redmi AX6、RPi 4 的 24.10，以及 Redmi AX6 的 25.12 工作流提供
+默认开启的 `enable_udp2raw` 选项，同时安装 `udp2raw-tunnel` 和 `luci-app-udp2raw`。
+使用与镜像匹配的 SDK，24.10 生成 IPK，25.12 生成 APK；源码提交固定，
+SDK 下载校验 SHA-256。旧版 Lua 界面补充 `luci-compat` 和 `iptables-nft` 依赖。
+N1 开启后不能跳过 ImageBuilder；其他无线机型和树莓派型号不受影响。
+
 ## 如何查询imm仓库内有哪些插件
 https://mirrors.sjtug.sjtu.edu.cn/immortalwrt/releases/24.10.4/packages/x86_64/luci/
 ## 如何查询imm仓库外目前可以集成哪些插件

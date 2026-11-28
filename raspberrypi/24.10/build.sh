@@ -86,6 +86,7 @@ PACKAGES="$PACKAGES openssh-sftp-server"
 PACKAGES="$PACKAGES $CUSTOM_PACKAGES"
 
 source shell/include-tutuicmptunnel.sh || exit 1
+source shell/include-udp2raw.sh || exit 1
 
 # 判断是否需要编译 Docker 插件
 if [ "$INCLUDE_DOCKER" = "yes" ]; then

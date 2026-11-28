@@ -73,6 +73,7 @@ else
 fi
 
 source shell/include-tutuicmptunnel.sh || exit 1
+source shell/include-udp2raw.sh || exit 1
 bash shell/prepare-shadowquic.sh "$PROFILE" /home/build/immortalwrt/files || exit 1
 
 # 判断是否需要编译 Docker 插件
