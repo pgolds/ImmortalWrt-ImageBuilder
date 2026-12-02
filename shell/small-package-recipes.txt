@@ -1,23 +1,13 @@
 # Recipe path followed by the packages supplied together.
-luci-theme-argon luci-theme-argon
-luci-app-argon-config luci-app-argon-config luci-i18n-argon-config-zh-cn
 luci-app-amlogic luci-app-amlogic luci-i18n-amlogic-zh-cn
-luci-app-quickstart luci-app-quickstart luci-i18n-quickstart-zh-cn
-quickstart quickstart
 geoview geoview
 xray-core xray-core
 sing-box sing-box
 hysteria hysteria
 luci-app-passwall luci-app-passwall luci-i18n-passwall-zh-cn
-luci-app-passwall2 luci-app-passwall2 luci-i18n-passwall2-zh-cn
-ddns-go ddns-go
-luci-app-ddns-go luci-app-ddns-go luci-i18n-ddns-go-zh-cn
 lucky lucky
 luci-app-lucky luci-app-lucky luci-i18n-lucky-zh-cn
 luci-app-easytier/easytier easytier
-luci-app-easytier/easytier-noweb easytier-noweb
-luci-app-easytier/luci-app-easytier luci-app-easytier
-luci-app-quickfile/quickfile quickfile
-luci-app-quickfile/luci-app-quickfile luci-app-quickfile luci-i18n-quickfile-zh-cn
 luci-theme-vantage luci-theme-vantage
 luci-app-adguardhome luci-app-adguardhome
+luci-app-openclash luci-app-openclash
