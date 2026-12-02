@@ -1,0 +1,19 @@
+{
+	"luci-app-tutuicmptunnel": {
+		"description": "Manage tutuicmptunnel",
+		"read": {
+			"uci": [ "tutuicmptunnel" ],
+			"ubus": { "file": [ "exec" ] },
+			"file": { "/usr/libexec/tutuicmptunnel-status": [ "exec" ] }
+		},
+		"write": {
+			"uci": [ "tutuicmptunnel" ],
+			"ubus": { "file": [ "exec" ] },
+			"file": {
+				"/etc/init.d/tutuicmptunnel start": [ "exec" ],
+				"/etc/init.d/tutuicmptunnel stop": [ "exec" ],
+				"/etc/init.d/tutuicmptunnel reload": [ "exec" ]
+			}
+		}
+	}
+}

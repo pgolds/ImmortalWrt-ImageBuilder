@@ -12,15 +12,21 @@ case "${TUTUICMPTUNNEL_FORMAT:-ipk}" in
     ipk)
         _tutu_tools=("$_tutu_dir"/tutuicmptunnel_*.ipk)
         _tutu_modules=("$_tutu_dir"/kmod-tutuicmptunnel_*.ipk)
+        _tutu_luci=("$_tutu_dir"/luci-app-tutuicmptunnel_*.ipk)
         ;;
     apk)
         _tutu_tools=("$_tutu_dir"/tutuicmptunnel-[0-9]*.apk)
         _tutu_modules=("$_tutu_dir"/kmod-tutuicmptunnel-[0-9]*.apk)
+        _tutu_luci=("$_tutu_dir"/luci-app-tutuicmptunnel-[0-9]*.apk)
         ;;
     *) echo "Unsupported tutuicmptunnel package format." >&2; return 1 ;;
 esac
 if [[ ${#_tutu_tools[@]} != 1 || ! -f "${_tutu_tools[0]}" ]]; then
     echo "Missing or ambiguous tutuicmptunnel userspace package." >&2
+    return 1
+fi
+if [[ ${#_tutu_luci[@]} != 1 || ! -f "${_tutu_luci[0]}" ]]; then
+    echo "Missing or ambiguous luci-app-tutuicmptunnel package." >&2
     return 1
 fi
 if [[ "${TUTUICMPTUNNEL_N1:-false}" == true ]]; then
@@ -38,9 +44,10 @@ else
 fi
 mkdir -p packages || return 1
 cp "${_tutu_tools[0]}" packages/ || return 1
-PACKAGES="$PACKAGES tutuicmptunnel"
+cp "${_tutu_luci[0]}" packages/ || return 1
+PACKAGES="$PACKAGES tutuicmptunnel luci-app-tutuicmptunnel"
 if [[ "${TUTUICMPTUNNEL_N1:-false}" != true ]]; then
     cp "${_tutu_modules[0]}" packages/ || return 1
     PACKAGES="$PACKAGES kmod-tutuicmptunnel"
 fi
-unset _tutu_dir _tutu_tools _tutu_modules
+unset _tutu_dir _tutu_tools _tutu_modules _tutu_luci

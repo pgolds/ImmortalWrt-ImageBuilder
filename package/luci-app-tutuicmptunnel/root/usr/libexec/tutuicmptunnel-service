@@ -1,0 +1,24 @@
+#!/bin/sh
+
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+. /lib/functions.sh
+. /usr/share/tutuicmptunnel/service.sh
+
+case "${1:-}" in
+	start|stop|reload)
+		umask 077
+		mkdir -p "$TUTU_STATE_DIR" /var/lock || exit 1
+		exec 9>/var/lock/tutuicmptunnel.lock
+		flock -x 9 || exit 1
+		if [ "$1" = stop ]; then
+			tutu_stop
+		else
+			tutu_start
+		fi
+		;;
+	status)
+		. /usr/share/libubox/jshn.sh
+		tutu_status
+		;;
+	*) exit 1 ;;
+esac

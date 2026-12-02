@@ -5,14 +5,17 @@ version=${1:?Usage: build-tutuicmptunnel.sh version target output [n1]}
 target=${2:?Missing target}
 output=$(realpath -m "${3:?Missing output directory}")
 mode=${4:-sdk}
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 if [[ "$version" =~ ^24\.10\.[0-9]+$ ]]; then
     tools_pattern='tutuicmptunnel_*.ipk'
     modules_pattern='kmod-tutuicmptunnel_*.ipk'
+    luci_pattern='luci-app-tutuicmptunnel_*.ipk'
 elif [[ "$version" =~ ^25\.12\.[0-9]+$ ]]; then
     # APK names use a hyphen before the version, unlike IPK names.
     # https://github.com/immortalwrt/immortalwrt/blob/openwrt-25.12/include/package-pack.mk
     tools_pattern='tutuicmptunnel-[0-9]*.apk'
     modules_pattern='kmod-tutuicmptunnel-[0-9]*.apk'
+    luci_pattern='luci-app-tutuicmptunnel-[0-9]*.apk'
 else
     echo "Only 24.10 IPK and 25.12 APK SDKs are supported." >&2
     exit 1
@@ -52,13 +55,17 @@ if [[ "$mode" == n1 ]]; then
         exit 1
     fi
 fi
+cp -R "$repo/package/luci-app-tutuicmptunnel" package/
 ./scripts/feeds update -a
 ./scripts/feeds install libmnl
-printf '\nCONFIG_PACKAGE_tutuicmptunnel=m\n' >> .config
+./scripts/feeds install luci-base rpcd-mod-file jshn flock
+printf '\nCONFIG_PACKAGE_tutuicmptunnel=m\nCONFIG_PACKAGE_luci-app-tutuicmptunnel=m\n' >> .config
 if [[ "$mode" == sdk ]]; then
     printf 'CONFIG_PACKAGE_kmod-tutuicmptunnel=m\n' >> .config
 fi
 make defconfig
+grep -qx 'CONFIG_PACKAGE_luci-app-tutuicmptunnel=m' .config ||
+    { echo "LuCI package was not selected; check SDK feeds." >&2; exit 1; }
 if [[ "$version" == 25.12.* ]] && ! grep -qx 'CONFIG_USE_APK=y' .config; then
     echo "The 25.12 SDK must have CONFIG_USE_APK=y." >&2
     exit 1
@@ -70,10 +77,14 @@ if [[ "$mode" == n1 ]]; then
     compile_args+=(CONFIG_AUTOREMOVE=)
 fi
 make -j"$(nproc)" package/tutuicmptunnel/compile V=s "${compile_args[@]}"
+make -j"$(nproc)" package/luci-app-tutuicmptunnel/compile V=s
 
 mapfile -t tools < <(find bin -type f -name "$tools_pattern")
 [[ ${#tools[@]} == 1 ]] || { echo "Missing or ambiguous userspace package." >&2; exit 1; }
 cp "${tools[0]}" "$output/"
+mapfile -t luci < <(find bin -type f -name "$luci_pattern")
+[[ ${#luci[@]} == 1 ]] || { echo "Missing or ambiguous LuCI package." >&2; exit 1; }
+cp "${luci[0]}" "$output/"
 if [[ "$mode" == sdk ]]; then
     mapfile -t modules < <(find bin -type f -name "$modules_pattern")
     [[ ${#modules[@]} == 1 ]] || { echo "Missing or ambiguous kernel package." >&2; exit 1; }

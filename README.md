@@ -61,6 +61,8 @@ ISO在虚拟机引导后 跑码结束后，在命令行输入 `ddd` 按提示 �
 N1、Redmi AX6 和 RPi 4 的 24.10 workflow 已加入可选的 kmod 构建。
 Redmi AX6 的 25.12 workflow 也已接入，使用 25.12.2 SDK 构建 APK。
 N1 启用时同时重编内核和模块，不能跳过 ImageBuilder。
+启用后同时集成 `luci-app-tutuicmptunnel` 中文管理页面，入口为“服务 → tutuicmptunnel”；
+支持 kmod/eBPF 后端管理，现有固件默认仍构建 kmod，隧道默认不启用。
 详见 [构建方式与验证说明](TUTUICMPTUNNEL.md)。
 
 AX6 25.12 构建若缺少 EasyTier APK，会从 EasyTier 官方 v2.6.4 发布包补充

@@ -1,0 +1,121 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hans\n"
+
+msgid "Configuration"
+msgstr "配置"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "General Settings"
+msgstr "基本设置"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "Backend"
+msgstr "后端"
+
+msgid "Kernel Module"
+msgstr "内核模块"
+
+msgid "Kernel Module (not installed)"
+msgstr "内核模块（控制工具未安装）"
+
+msgid "eBPF"
+msgstr "eBPF"
+
+msgid "eBPF (not installed)"
+msgstr "eBPF（控制工具未安装）"
+
+msgid "The selected controller is not installed."
+msgstr "所选后端的控制工具未安装。"
+
+msgid "Role"
+msgstr "角色"
+
+msgid "Client"
+msgstr "客户端"
+
+msgid "Server"
+msgstr "服务端"
+
+msgid "Network Devices"
+msgstr "网络设备"
+
+msgid "Select an existing network device."
+msgstr "请选择已存在的网络设备。"
+
+msgid "Session Timeout (seconds)"
+msgstr "会话超时（秒）"
+
+msgid "Peers"
+msgstr "节点"
+
+msgid "Peer"
+msgstr "节点"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "UID"
+msgstr "UID"
+
+msgid "Peer Address"
+msgstr "对端地址"
+
+msgid "UDP Destination Port"
+msgstr "UDP 目标端口"
+
+msgid "ICMP ID"
+msgstr "ICMP ID"
+
+msgid "XOR Key (hex)"
+msgstr "XOR 密钥（十六进制）"
+
+msgid "Use 2 to 128 hexadecimal characters, in pairs."
+msgstr "请输入 2 至 128 个十六进制字符，长度须为偶数。"
+
+msgid "Configuration applied"
+msgstr "配置已应用"
+
+msgid "Stopped or not applied"
+msgstr "已停止或尚未应用"
+
+msgid "None"
+msgstr "无"
+
+msgid "Loaded"
+msgstr "已加载"
+
+msgid "Not loaded"
+msgstr "未加载"
+
+msgid "No runtime configuration"
+msgstr "暂无运行配置"
+
+msgid "No log entries"
+msgstr "暂无日志"
+
+msgid "Operation failed. Check the service log."
+msgstr "操作失败，请检查服务日志。"
+
+msgid "Start"
+msgstr "启动"
+
+msgid "Restart"
+msgstr "重启"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Status unavailable"
+msgstr "无法获取状态"
+
+msgid "Runtime Status"
+msgstr "运行状态"
+
+msgid "Service Log"
+msgstr "服务日志"

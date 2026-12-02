@@ -150,7 +150,7 @@ on:
         type: boolean
         default: true
       enable_tutuicmptunnel:
-        description: "集成 tutuicmptunnel（同时重编 Flippy 内核，不支持跳过 ImageBuilder）"
+        description: "集成 tutuicmptunnel 和 LuCI（重编 Flippy 内核，不能跳过 ImageBuilder）"
         type: boolean
         default: true
       include_docker:

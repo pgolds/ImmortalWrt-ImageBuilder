@@ -494,7 +494,7 @@ on:
         type: boolean
         default: true
       enable_tutuicmptunnel:
-        description: "集成 tutuicmptunnel kmod（仅 Redmi AX6）"
+        description: "集成 tutuicmptunnel kmod 和 LuCI（仅 Redmi AX6）"
         type: boolean
         default: true
       enable_store:

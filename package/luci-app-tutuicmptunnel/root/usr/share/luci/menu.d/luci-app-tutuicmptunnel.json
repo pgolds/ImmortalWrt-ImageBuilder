@@ -1,0 +1,21 @@
+{
+	"admin/services/tutuicmptunnel": {
+		"title": "tutuicmptunnel",
+		"order": 65,
+		"action": { "type": "firstchild" },
+		"depends": {
+			"acl": [ "luci-app-tutuicmptunnel" ],
+			"uci": { "tutuicmptunnel": true }
+		}
+	},
+	"admin/services/tutuicmptunnel/config": {
+		"title": "Configuration",
+		"order": 10,
+		"action": { "type": "view", "path": "tutuicmptunnel/config" }
+	},
+	"admin/services/tutuicmptunnel/status": {
+		"title": "Status",
+		"order": 20,
+		"action": { "type": "view", "path": "tutuicmptunnel/status" }
+	}
+}
