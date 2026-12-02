@@ -1,7 +1,4 @@
 # Recipe path followed by the packages supplied together.
 luci-app-passwall luci-app-passwall luci-i18n-passwall-zh-cn
-lucky lucky
-luci-app-lucky luci-app-lucky luci-i18n-lucky-zh-cn
 luci-app-easytier/easytier easytier
 luci-theme-vantage luci-theme-vantage
-luci-app-adguardhome luci-app-adguardhome
