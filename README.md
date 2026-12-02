@@ -57,6 +57,10 @@ ISO在虚拟机引导后 跑码结束后，在命令行输入 `ddd` 按提示 �
 - [视频教学参考 精准空降到 13:46 ](https://www.bilibili.com/video/BV1DQXVYFENr/?share_source=copy_web&vd_source=0bb92241fb28a55c32c2e5132116b594&t=826)
 - 这是一个值得推广的方法 真心希望你能吸收、学会 费了很大心思的。没错、从今往后 [任何OpenWrt都有安装器了](https://github.com/wukongdaily/img-installer)
 
+## AX6 Stock NSS/PPE
+Redmi AX6 stock layout 的独立 NSS/PPE 源码构建见
+[AX6 NSS 构建说明](AX6-NSS.md)，不替换现有 ImageBuilder 工作流。
+
 ## tutuicmptunnel kmod 集成
 N1、Redmi AX6 和 RPi 4 的 24.10 workflow 已加入可选的 kmod 构建。
 Redmi AX6 的 25.12 workflow 也已接入，使用 25.12.2 SDK 构建 APK。
