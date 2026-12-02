@@ -1,7 +1,6 @@
 # Recipe path followed by the packages supplied together.
 luci-app-amlogic luci-app-amlogic luci-i18n-amlogic-zh-cn
 geoview geoview
-xray-core xray-core
 sing-box sing-box
 hysteria hysteria
 luci-app-passwall luci-app-passwall luci-i18n-passwall-zh-cn
