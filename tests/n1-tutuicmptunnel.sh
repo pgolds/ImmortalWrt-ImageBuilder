@@ -96,6 +96,9 @@ bash "$repo/shell/build-n1-tutuicmptunnel.sh" "$N1_TEST_VERSION" "$work/ipks" "$
 [[ "$(tar -xOf "$work/output/boot-$N1_TEST_RELEASE.tar.gz" "uInitrd-$N1_TEST_RELEASE")" == uInitrd ]]
 [[ "$(tar -xOf "$work/output/modules-$N1_TEST_RELEASE.tar.gz" "$N1_TEST_RELEASE/extra/tutuicmptunnel.ko")" == tutu-module ]]
 [[ "$(tar -tzf "$work/output/dtb-amlogic-$N1_TEST_RELEASE.tar.gz")" == meson-gxl-s905d-phicomm-n1.dtb ]]
+for archive in "$work/output/"*.tar.gz; do
+    tar --numeric-owner -tvzf "$archive" | awk '$2 != "0/0" { exit 1 }'
+done
 if N1_TEST_SOURCE_VERSION=6.6.94 bash "$repo/shell/build-n1-tutuicmptunnel.sh" "$N1_TEST_VERSION" "$work/ipks" "$work/bad-version"; then
     echo "Mismatched source version was accepted." >&2; exit 1
 fi
