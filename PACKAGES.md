@@ -9,6 +9,7 @@
 - AX6 25.12 的现有选择是 `easytier-noweb`。要用 small-package 更新它，清单中需有 `luci-app-easytier/easytier-noweb easytier-noweb`；仅保留 `easytier` 行不会匹配该选择，会继续使用原来的 release APK 来源。
 - Bandix、Aurora、TurboACC、iStore 等未列入配方清单的软件继续使用原来源。tutuicmptunnel、udp2raw 和内核模块保持专用构建流程，不用这个仓库替换系统包或内核包。
 - 注入发生在旧第三方包解包和其他下载完成之后：移除本地同名旧包，24.10 明确安装本次生成的本地 IPK 文件（opkg 的手动文件优先级），25.12 使用 `包名=本次版本` 精确约束，不依赖官方仓库版本排序。缺配方、缺产物或编译失败会直接中止，不静默退回旧包。
+- 25.12 构建在本地包注入后补齐缺失的 EasyTier noweb/LuCI APK，启用 small-package 不再跳过补齐；已有 SDK 产物优先。构建前仅修正受影响 ImageBuilder `FormatPackages` 的版本残留问题，避免上一项的版本约束串到后续系统包。
 - 新版 Go 应用使用 `sbwml/packages_lang_golang` 的 `26.x` 分支构建工具，替换的仅是临时 SDK 中的 Go 工具目录。其他依赖沿用匹配 SDK 的 feeds；不将 SDK 生成的 libc、系统库或 kmod 复制进镜像。
 - 已核对的纯 LuCI 配方（PassWall、Lucky、Vantage、AdGuardHome）和二进制重打包配方（Lucky、EasyTier）仅调度自身及必需构建工具，不额外调度其运行依赖。包内依赖声明不变，运行依赖仍由 ImageBuilder 安装校验。配方新增本地源码或自定义编译步骤时恢复完整 SDK 构建；未核对的其他配方也使用完整构建。
 - 日志中的 `[small-package]` 标记分别显示 SDK 准备、配方拉取、feeds、配置、各配方构建和导出的耗时。SDK 和 feeds 仍需准备，不保证固定总时长；实际耗时以 Actions 日志为准。
@@ -16,6 +17,7 @@
 这里的“最新”是 small-package 当前 Makefile 指定的版本，不保证是稳定版，也不保证覆盖每个项目刚发布的版本。有些配方下载上游预编译二进制重新打包，并非从源码编译核心。新版应用可能增大镜像或改变配置格式；AX6 刷机前仍需检查空间。新增配方需同时核对其输出包名、运行依赖与 24.10/25.12 兼容性。
 
 本地回归：`python tests/small-package-plan.py`、`bash tests/small-packages.sh`（SDK 编译使用模拟，真实交叉编译需在 Actions 验证）。
+APK 专项回归：`python tests/imagebuilder-apk.py`、`bash tests/easytier-apk.sh`；版本残留复现使用 GNU Make，未安装时跳过该项，也可通过 `GNU_MAKE` 指定其路径。
  > 第三方软件就是ImmortalWrt仓库以外的软件包
 
 

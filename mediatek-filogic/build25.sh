@@ -61,10 +61,6 @@ PACKAGES="$PACKAGES luci-i18n-filemanager-zh-cn"
 # ======== shell/apk-custom-packages.sh =======
 PACKAGES="$PACKAGES $CUSTOM_PACKAGES"
 
-if [[ "${INCLUDE_SMALL_PACKAGES:-false}" != true ]]; then
-    bash shell/prepare-easytier-apk.sh "$PROFILE" "$PACKAGES" || exit 1
-fi
-
 TUTUICMPTUNNEL_FORMAT=apk
 source shell/include-tutuicmptunnel.sh || exit 1
 UDP2RAW_FORMAT=apk
@@ -106,6 +102,8 @@ echo "$PACKAGES"
 
 SMALL_PACKAGES_FORMAT=apk
 source shell/include-small-packages.sh || exit 1
+bash shell/prepare-easytier-apk.sh "$PROFILE" "$PACKAGES" || exit 1
+python3 shell/fix-imagebuilder-apk.py Makefile || exit 1
 make image PROFILE=$PROFILE PACKAGES="$PACKAGES" FILES="/home/build/immortalwrt/files"
 
 if [ $? -ne 0 ]; then
