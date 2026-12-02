@@ -26,8 +26,6 @@ for package in curl luci luci-i18n-base-zh-cn luci-i18n-firewall-zh-cn \
         selected[$package]=1
     fi
 done
-printf '%s\n' "${!selected[@]}" | sort > "$output/project-packages.txt"
-
 git clone --depth 1 https://github.com/kenzok8/small-package.git "$work/small"
 printf 'small-package %s\n' "$(git -C "$work/small" rev-parse HEAD)" > "$output/project-sources.txt"
 declare -A imported=()
@@ -51,10 +49,15 @@ while read -r recipe packages || [[ -n $recipe ]]; do
     for package in $packages; do
         if [[ -n ${selected[$package]:-} ]]; then
             import_recipe "$recipe"
+            # LuCI translations depend on the app without selecting it.
+            for companion in $packages; do
+                selected[$companion]=1
+            done
             break
         fi
     done
 done < "$repo/shell/small-package-recipes.txt"
+printf '%s\n' "${!selected[@]}" | sort > "$output/project-packages.txt"
 
 # Upstream's feeds need not contain every app selected by the 25.12 workflow.
 while read -r package; do

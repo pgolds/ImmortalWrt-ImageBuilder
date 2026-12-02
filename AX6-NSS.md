@@ -39,6 +39,8 @@ ImageBuilder 工作流，仅供 **Redmi AX6 (stock layout)**。
 
 - 沿用 `shell/apk-custom-packages.sh`，不读取 24.10 的 `custom-packages.sh`。
 - `small-package-recipes.txt` 中被选中的配方优先覆盖旧配方；
+  命中某行后，同时选中该行列出的配套包（如 Passwall 主插件与中文包），
+  避免仅选翻译包时被 `defconfig` 因主插件未启用而移除。
   上游 feeds 缺少的所选包也会尝试从 small-package 补充源码，找不到则失败。
 - 默认包含 Bandix、Lucky、MosDNS、Passwall 及所选核心、EasyTier 等；
   修改清单可调整本项目追加的包，上游配置自带的包不会因此自动删除。

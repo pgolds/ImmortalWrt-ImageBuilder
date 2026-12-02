@@ -34,6 +34,10 @@ git() {
 }
 make() {
     [[ $* == defconfig ]]
+    # LuCI translations depend on their app; they do not select it.
+    if ! grep -Fxq 'CONFIG_PACKAGE_luci-app-passwall=y' .config; then
+        sed -i '/^CONFIG_PACKAGE_luci-i18n-passwall-zh-cn=/d' .config
+    fi
     if [[ -n ${NSS_TEST_DROP_PACKAGE:-} ]]; then
         sed -i "/^CONFIG_PACKAGE_${NSS_TEST_DROP_PACKAGE}=/d" .config
     fi
@@ -89,7 +93,8 @@ prepare_source() {
 
 prepare_source "$tmp/good/source"
 bash "$repo/shell/prepare-ax6-nss-packages.sh" "$tmp/good/source" "$tmp/output"
-for package in easytier kmod-tutuicmptunnel luci-app-tutuicmptunnel \
+for package in easytier luci-app-passwall luci-i18n-passwall-zh-cn \
+    kmod-tutuicmptunnel luci-app-tutuicmptunnel \
     tutuicmptunnel udp2raw-tunnel luci-app-udp2raw bandix; do
     grep -Fxq "CONFIG_PACKAGE_$package=y" "$tmp/good/source/.config"
     grep -Fxq "$package" "$tmp/output/project-packages.txt"
