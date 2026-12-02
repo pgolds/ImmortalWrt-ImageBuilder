@@ -1,4 +1,3 @@
 # Recipe path followed by the packages supplied together.
 luci-app-passwall luci-app-passwall luci-i18n-passwall-zh-cn
-luci-app-mosdns luci-app-mosdns luci-i18n-mosdns-zh-cn
 luci-app-easytier/easytier easytier
