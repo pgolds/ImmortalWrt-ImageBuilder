@@ -21,6 +21,11 @@ ImageBuilder 工作流，仅供 **Redmi AX6 (stock layout)**。
 例如分别填写 `main` 和 `owrt` 可追踪分支；构建开始时会将源码解析为具体提交。
 默认固定提交方便排查回归，填写其他分支不保证兼容，stock/NSS 检查仍会执行。
 
+构建前会兼容 ZqinKing 的旧 Wi-Fi 默认值钩子与 VIKINGYFY 的新版
+`wifi config --hotplug`。新版保留原生 ucode 配置生成、延迟重试和默认值，
+不再插入旧版 `992_set-wifi-uci.sh`，避免并发写入无线配置。
+旧式热插拔仍走上游原检查；无法识别的新版生成器继续拒绝构建。
+
 ## 构建
 
 提交并推送该分支后，在 Actions 选择 **Build AX6 Stock NSS-PPE**，

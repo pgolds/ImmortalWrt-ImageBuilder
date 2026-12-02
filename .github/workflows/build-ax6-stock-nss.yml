@@ -37,6 +37,9 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
+      - name: Test Wi-Fi preparation compatibility
+        run: python3 tests/ax6-nss-wifi.py
+
       - name: Checkout ZqinKing build scripts
         uses: actions/checkout@v4
         with:
@@ -60,6 +63,7 @@ jobs:
           commit=$(git -C nss-upstream/action_build rev-parse 'FETCH_HEAD^{commit}')
           echo "SOURCE_COMMIT=$commit" >> "$GITHUB_ENV"
           bash shell/ax6-stock-nss.sh prepare nss-upstream "$commit"
+          python3 shell/fix-ax6-nss-wifi.py nss-upstream
 
       - name: Restore downloads and compiler cache
         uses: actions/cache@v4
