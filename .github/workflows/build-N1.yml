@@ -206,6 +206,14 @@ jobs:
           echo "::error::tutuicmptunnel and udp2raw require ImageBuilder. Disable skip_imagebuilder or disable both integrations."
           exit 1
 
+      - name: Build current third-party packages for N1
+        if: ${{ !inputs.skip_imagebuilder }}
+        uses: ./.github/actions/build-small-packages
+        with:
+          version: ${{ inputs.luci_version }}
+          target: armsr/armv8
+          profile: generic
+
       - name: Build udp2raw for N1
         if: ${{ inputs.enable_udp2raw && !inputs.skip_imagebuilder }}
         uses: ./.github/actions/build-udp2raw
@@ -282,6 +290,7 @@ jobs:
               -v "${{ github.workspace }}/shell:/home/build/immortalwrt/shell" \
               -v "${{ github.workspace }}/tutuicmptunnel-packages:/home/build/immortalwrt/tutuicmptunnel-packages:ro" \
               -v "${{ github.workspace }}/udp2raw-packages:/home/build/immortalwrt/udp2raw-packages:ro" \
+              -v "${{ github.workspace }}/small-packages:/home/build/immortalwrt/small-packages:ro" \
               -v "${{ github.workspace }}/n1/banner:/home/build/immortalwrt/files/mnt/banner" \
               -v "${{ github.workspace }}/n1/imm.config:/home/build/immortalwrt/.config" \
               -v "${{ github.workspace }}/n1/build.sh:/home/build/immortalwrt/build.sh" \
@@ -289,6 +298,7 @@ jobs:
               -e INCLUDE_DOCKER=$include_docker \
               -e INCLUDE_TUTUICMPTUNNEL=${{ inputs.enable_tutuicmptunnel }} \
               -e INCLUDE_UDP2RAW=${{ inputs.enable_udp2raw }} \
+              -e INCLUDE_SMALL_PACKAGES=true \
               -e TUTUICMPTUNNEL_N1=true \
               -e ROOTFS_PARTSIZE=$rootfs_partsize \
               immortalwrt/imagebuilder:armsr-armv8-openwrt-${luci_version} /bin/bash /home/build/immortalwrt/build.sh

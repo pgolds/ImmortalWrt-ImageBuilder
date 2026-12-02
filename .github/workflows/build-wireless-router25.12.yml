@@ -552,6 +552,14 @@ jobs:
         run: |
           chmod +x ${{ github.workspace }}/mediatek-filogic/build25.sh
 
+      - name: Build current third-party packages for Redmi AX6
+        if: ${{ inputs.profile == 'redmi_ax6' || inputs.profile == 'redmi_ax6-stock' }}
+        uses: ./.github/actions/build-small-packages
+        with:
+          version: 25.12.2
+          target: qualcommax/ipq807x
+          profile: ${{ inputs.profile }}
+
       - name: Build udp2raw for Redmi AX6
         if: ${{ inputs.enable_udp2raw && (inputs.profile == 'redmi_ax6' || inputs.profile == 'redmi_ax6-stock') }}
         uses: ./.github/actions/build-udp2raw
@@ -669,11 +677,13 @@ jobs:
               -v "${{ github.workspace }}/shell:/home/build/immortalwrt/shell" \
               -v "${{ github.workspace }}/tutuicmptunnel-packages:/home/build/immortalwrt/tutuicmptunnel-packages:ro" \
               -v "${{ github.workspace }}/udp2raw-packages:/home/build/immortalwrt/udp2raw-packages:ro" \
+              -v "${{ github.workspace }}/small-packages:/home/build/immortalwrt/small-packages:ro" \
               -v "${{ github.workspace }}/mediatek-filogic/build25.sh:/home/build/immortalwrt/build.sh" \
               -e PROFILE=$profile \
               -e INCLUDE_DOCKER=$include_docker \
               -e INCLUDE_TUTUICMPTUNNEL=${{ inputs.enable_tutuicmptunnel && (inputs.profile == 'redmi_ax6' || inputs.profile == 'redmi_ax6-stock') }} \
               -e INCLUDE_UDP2RAW=${{ inputs.enable_udp2raw && (inputs.profile == 'redmi_ax6' || inputs.profile == 'redmi_ax6-stock') }} \
+              -e INCLUDE_SMALL_PACKAGES=${{ inputs.profile == 'redmi_ax6' || inputs.profile == 'redmi_ax6-stock' }} \
               -e ENABLE_PPPOE=${{ inputs.enable_pppoe }} \
               -e PPPOE_ACCOUNT=${{ inputs.pppoe_account }} \
               -e PPPOE_PASSWORD=${{ inputs.pppoe_password }} \

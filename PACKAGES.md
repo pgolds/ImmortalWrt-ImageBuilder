@@ -1,4 +1,19 @@
 # 支持的第三方软件列表如下 
+
+## small-package 新版构建
+
+24.10 的 N1、RPi4、Redmi AX6，以及 25.12 的 Redmi AX6，默认使用匹配固件版本和 target 的 SDK 编译 `kenzok8/small-package` 中已接入的应用配方。N1 选择跳过 ImageBuilder 时不会执行此步骤，其他机型保持原行为。
+
+- 每次构建拉取仓库默认分支的最新提交，并将提交号、Go 工具链提交号、SDK 版本和包版本记录在 `small-packages` Actions artifact 中。
+- 范围由 `shell/small-package-recipes.txt` 限定，按现有 `custom-packages.sh` / `apk-custom-packages.sh` 的选择构建，包括 PassWall、代理核心、DDNS-Go、EasyTier、QuickStart、QuickFile、Lucky、Argon 和 N1 的晶晨宝盒；未选择的应用不因此加入镜像。LuCI、核心及相应中文包一起处理。
+- AX6 25.12 只构建 `easytier-noweb`，不构建完整版；启用此链路时不再使用旧的 EasyTier release APK 回退。
+- Bandix、Aurora、TurboACC、iStore 等未列入配方清单的软件继续使用原来源。tutuicmptunnel、udp2raw 和内核模块保持专用构建流程，不用这个仓库替换系统包或内核包。
+- 注入发生在旧第三方包解包和其他下载完成之后：移除本地同名旧包，24.10 明确安装本次生成的本地 IPK 文件（opkg 的手动文件优先级），25.12 使用 `包名=本次版本` 精确约束，不依赖官方仓库版本排序。缺配方、缺产物或编译失败会直接中止，不静默退回旧包。
+- 新版 Go 应用使用 `sbwml/packages_lang_golang` 的 `26.x` 分支构建工具，替换的仅是临时 SDK 中的 Go 工具目录。其他依赖沿用匹配 SDK 的 feeds；不将 SDK 生成的 libc、系统库或 kmod 复制进镜像。
+
+这里的“最新”是 small-package 当前 Makefile 指定的版本，不保证是稳定版，也不保证覆盖每个项目刚发布的版本。有些配方下载上游预编译二进制重新打包，并非从源码编译核心。新版应用可能增大镜像或改变配置格式；AX6 刷机前仍需检查空间。新增配方需同时核对其输出包名、运行依赖与 24.10/25.12 兼容性。
+
+本地回归：`bash tests/small-packages.sh`（SDK 编译使用模拟，真实交叉编译需在 Actions 验证）。
  > 第三方软件就是ImmortalWrt仓库以外的软件包
 
 

@@ -71,6 +71,14 @@ jobs:
           version: ${{ inputs.luci_version }}
           target: bcm27xx/bcm2711
 
+      - name: Build current third-party packages for RPi 4
+        if: ${{ inputs.profile == 'rpi-4' }}
+        uses: ./.github/actions/build-small-packages
+        with:
+          version: ${{ inputs.luci_version }}
+          target: bcm27xx/bcm2711
+          profile: rpi-4
+
       - name: Build udp2raw for RPi 4
         if: ${{ inputs.enable_udp2raw && inputs.profile == 'rpi-4' }}
         uses: ./.github/actions/build-udp2raw
@@ -130,12 +138,14 @@ jobs:
               -v "${{ github.workspace }}/shell:/home/build/immortalwrt/shell" \
               -v "${{ github.workspace }}/tutuicmptunnel-packages:/home/build/immortalwrt/tutuicmptunnel-packages:ro" \
               -v "${{ github.workspace }}/udp2raw-packages:/home/build/immortalwrt/udp2raw-packages:ro" \
+              -v "${{ github.workspace }}/small-packages:/home/build/immortalwrt/small-packages:ro" \
               -v "${{ github.workspace }}/raspberrypi/24.10/build.sh:/home/build/openwrt/build.sh" \
               -e PROFILE=$profile \
               -e LUCI_VERSION=$luci_version \
               -e INCLUDE_DOCKER=$include_docker \
               -e INCLUDE_TUTUICMPTUNNEL=${{ inputs.enable_tutuicmptunnel && inputs.profile == 'rpi-4' }} \
               -e INCLUDE_UDP2RAW=${{ inputs.enable_udp2raw && inputs.profile == 'rpi-4' }} \
+              -e INCLUDE_SMALL_PACKAGES=${{ inputs.profile == 'rpi-4' }} \
               -e ROOTSIZE=$size \
               immortalwrt/imagebuilder:$tag /bin/bash /home/build/openwrt/build.sh
           done

@@ -1,0 +1,35 @@
+name: Build selected small-package recipes
+description: Build current third-party recipes with the matching ImmortalWrt SDK
+inputs:
+  version:
+    description: ImmortalWrt release
+    required: true
+  target:
+    description: Target/subtarget
+    required: true
+  profile:
+    description: ImageBuilder profile
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Install SDK dependencies
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential flex bison gawk gettext git \
+          libncurses-dev libssl-dev python3 python3-setuptools rsync unzip \
+          zlib1g-dev file wget curl zstd cmake pkg-config
+    - name: Compile selected third-party packages
+      shell: bash
+      env:
+        SDK_VERSION: ${{ inputs.version }}
+        SDK_TARGET: ${{ inputs.target }}
+        SDK_PROFILE: ${{ inputs.profile }}
+      run: bash shell/build-small-packages.sh "$SDK_VERSION" "$SDK_TARGET" "$SDK_PROFILE" "$GITHUB_WORKSPACE/small-packages"
+    - name: Archive package versions and source revision
+      uses: actions/upload-artifact@v4
+      with:
+        name: small-packages-${{ inputs.version }}-${{ inputs.profile }}
+        path: small-packages/
+        if-no-files-found: error
