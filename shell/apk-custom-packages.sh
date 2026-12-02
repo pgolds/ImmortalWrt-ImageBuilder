@@ -73,7 +73,7 @@ esac
 CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-i18n-wol-zh-cn"
 # 自定义命令
 #CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-i18n-commands-zh-cn"
-CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-theme-vantage"
+# CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-theme-vantage"
 # CUSTOM_PACKAGES="$CUSTOM_PACKAGES luci-app-adguardhome"
 
 #===========================以下imm仓库内的软件==============================↓
