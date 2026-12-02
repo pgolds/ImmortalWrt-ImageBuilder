@@ -15,8 +15,16 @@ mkdir -p "$output"
 [[ ! -e "$output/packages.tsv" ]] || { echo "Use a fresh output directory." >&2; exit 1; }
 work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/small-package-sdk.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
+stage_started=$SECONDS
+stage() {
+    printf '[small-package] %s (+%ss)\n' "$1" "$((SECONDS - stage_started))"
+    stage_started=$SECONDS
+}
 bash "$repo/shell/select-small-packages.sh" "$version" "$profile" > "$work/selection.tsv"
 [[ -s "$work/selection.tsv" ]] || { echo "No small-package recipes selected." >&2; exit 1; }
+echo "[small-package] Selected recipe/package pairs:"
+cat "$work/selection.tsv"
+stage "Selection ready; downloading matching SDK"
 
 base="https://downloads.immortalwrt.org/releases/$version/targets/$target"
 curl -fLsS --retry 3 "$base/sha256sums" -o "$work/sha256sums"
@@ -27,6 +35,7 @@ curl -fLsS --retry 3 "$base/$archive" -o "$work/$archive"
 (cd "$work"; awk -v name="$archive" '$2 == name || $2 == "*" name' sha256sums | sha256sum -c -)
 mkdir "$work/sdk" "$work/feed"
 tar -xf "$work/$archive" -C "$work/sdk" --strip-components=1
+stage "SDK ready; fetching selected recipes"
 git clone --depth=1 https://github.com/kenzok8/small-package.git "$work/source"
 commit=$(git -C "$work/source" rev-parse HEAD)
 echo "Building small-package commit $commit for $version/$target"
@@ -41,6 +50,7 @@ for recipe in "${recipes[@]}"; do
         cp "$work/source/$parent/version.mk" "$work/feed/$parent/"
     fi
 done
+stage "Recipes ready; preparing feeds"
 cd "$work/sdk"
 cp feeds.conf.default feeds.conf
 printf '\nsrc-link small %s\n' "$work/feed" >> feeds.conf
@@ -65,6 +75,7 @@ printf '\nCONFIG_ALL=n\nCONFIG_ALL_NONSHARED=n\nCONFIG_ALL_KMODS=n\nCONFIG_LUCI_
 while IFS=$'\t' read -r recipe package; do
     printf 'CONFIG_PACKAGE_%s=m\n' "$package" >> .config
 done < "$work/selection.tsv"
+stage "Feeds ready; resolving SDK configuration"
 make defconfig
 if [[ "$format" == apk ]] && ! grep -qx 'CONFIG_USE_APK=y' .config; then
     echo "The 25.12 SDK must produce APK packages." >&2
@@ -73,9 +84,19 @@ fi
 while IFS=$'\t' read -r recipe package; do
     grep -Eq "^CONFIG_PACKAGE_$package=[my]$" .config || { echo "$package was not selected by SDK defconfig." >&2; exit 1; }
 done < "$work/selection.tsv"
-for recipe in "${recipes[@]}"; do
-    make -j"$(nproc)" "package/feeds/small/${recipe##*/}/compile" V=s
-done
+python3 "$repo/shell/plan-small-package-build.py" "$work/sdk" "$work/feed" "$work/selection.tsv" > "$work/build-plan.tsv"
+stage "Configuration ready; starting selected builds"
+while IFS=$'\t' read -r recipe mode dependency_override; do
+    echo "[small-package] Building $recipe ($mode)"
+    make_args=()
+    if [[ "$mode" == packaging-only ]]; then
+        # Override this target's scheduling edges only. The SDK's common hooks,
+        # host build dependencies and package dependency checks remain enabled.
+        make_args+=("$dependency_override")
+    fi
+    make -j"$(nproc)" "${make_args[@]}" "package/feeds/small/${recipe##*/}/compile" V=s
+    stage "Finished $recipe"
+done < "$work/build-plan.tsv"
 
 mkdir "$work/artifacts"
 while IFS=$'\t' read -r recipe package; do
@@ -101,3 +122,4 @@ printf 'source=https://github.com/kenzok8/small-package\ncommit=%s\ngo_source=sb
     "$commit" "$go_commit" "$version" "$target" "$profile" "$format" > "$work/artifacts/build-info.txt"
 cp "$work/artifacts/"* "$output/"
 cat "$output/build-info.txt" "$output/packages.tsv"
+stage "Package export complete"
