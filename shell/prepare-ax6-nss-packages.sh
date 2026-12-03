@@ -127,19 +127,13 @@ while IFS= read -r -d '' makefile; do
 done < <(find "$feed" -name .git -prune -o -name Makefile -type f -print0)
 ./scripts/feeds install -f -a -p nssproject
 ./scripts/feeds install -a
-while read -r package; do
-    sed -i "/^CONFIG_PACKAGE_${package}=/d; /^# CONFIG_PACKAGE_${package} is not set$/d" .config
-    printf 'CONFIG_PACKAGE_%s=y\n' "$package" >> .config
-done < "$output/project-packages.txt"
-sed -i '/^CONFIG_EASYTIER_INCLUDE_WEBCONSOLE=/d; /^# CONFIG_EASYTIER_INCLUDE_WEBCONSOLE is not set$/d' .config
-printf '# CONFIG_EASYTIER_INCLUDE_WEBCONSOLE is not set\nCONFIG_LUCI_LANG_zh_Hans=y\n' >> .config
+# Refresh package metadata after replacing feeds before pruning inherited selections.
 make defconfig
-while read -r package; do
-    grep -Fxq "CONFIG_PACKAGE_$package=y" .config || {
-        echo "Package not selected by NSS defconfig: $package" >&2; exit 1;
-    }
-done < "$output/project-packages.txt"
-! grep -Fxq CONFIG_EASYTIER_INCLUDE_WEBCONSOLE=y .config
+python3 "$repo/shell/configure-ax6-nss-packages.py" apply "$source_tree" \
+    "$output/project-packages.txt" "$feed/luci-app-passwall/Makefile"
+make defconfig
+python3 "$repo/shell/configure-ax6-nss-packages.py" check "$source_tree" \
+    "$output/project-packages.txt" "$feed/luci-app-passwall/Makefile"
 bash "$repo/shell/prepare-shadowquic.sh" "$PROFILE" "$source_tree/files"
 printf 'shadowquic v0.4.14 sha256=%s\n' \
     "$(sha256sum files/usr/bin/shadowquic | awk '{print $1}')" >> "$output/project-sources.txt"

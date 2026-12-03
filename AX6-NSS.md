@@ -35,7 +35,7 @@ ImageBuilder 工作流，仅供 **Redmi AX6 (stock layout)**。
 这是完整源码构建，首次需要下载和编译工具链，不是原先数分钟的 ImageBuilder。
 缓存仅复用下载文件和 ccache，不复用其他固件的内核或模块。
 
-插件在 ZqinKing 上游配置基础上追加本项目 25.12 的选择：
+插件按本项目 25.12 的清单重新选择，不再叠加 ZqinKing 的额外应用：
 
 - 沿用 `shell/apk-custom-packages.sh`，不读取 24.10 的 `custom-packages.sh`。
 - `small-package-recipes.txt` 中被选中的配方优先覆盖旧配方；
@@ -43,7 +43,13 @@ ImageBuilder 工作流，仅供 **Redmi AX6 (stock layout)**。
   避免仅选翻译包时被 `defconfig` 因主插件未启用而移除。
   上游 feeds 缺少的所选包也会尝试从 small-package 补充源码，找不到则失败。
 - 默认包含 Bandix、Lucky、MosDNS、Passwall 及所选核心、EasyTier 等；
-  修改清单可调整本项目追加的包，上游配置自带的包不会因此自动删除。
+  修改清单可同步调整 NSS 版的插件选择。清除上游继承的可选包选择后，
+  保留平台默认硬件包，再启用项目包、翻译对应的主插件及其依赖。
+- 额外保留 NSS 固件、无线 NSS 驱动、PPE QoS 及其管理页面；
+  不保留上游额外启用的 OAF、PBR、NetWiz、SmartDNS、VLMCSd 等应用。
+  Passwall 的可选核心只按项目清单启用，避免默认选项重新带入
+  Sing-box、Shadowsocks Rust、HAProxy 等未选核心。
+  `defconfig` 后检查多余应用/核心和必选包，检查失败时停止构建。
 - EasyTier 使用源码配方的 `easytier` 包名并关闭 Web Console，不混入旧 APK。
 - tutuicmptunnel 用户态、`kmod-tutuicmptunnel`、本地
   `luci-app-tutuicmptunnel`、udp2raw 及其 LuCI 均在同一 NSS 源码树编译。
@@ -53,6 +59,8 @@ ImageBuilder 工作流，仅供 **Redmi AX6 (stock layout)**。
   放入 `/usr/bin/shadowquic`，并检查其进入最终 rootfs。
 
 不会下载官方 25.12 SDK 或导入旧 IPK/APK；全部包由本次源码构建解决依赖。
+同步的是插件功能选择，不是包版本、底层硬件包或最终镜像大小；
+NSS 源码平台默认驱动和必需依赖仍会保留。
 第三方配方、tutuicmptunnel 源码及 ShadowQUIC 信息保存在 `project-sources.txt`。
 插件较多会增加编译时间和镜像体积，仍需检查 stock 分区是否容得下最终镜像。
 

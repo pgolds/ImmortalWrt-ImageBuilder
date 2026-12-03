@@ -42,6 +42,7 @@ jobs:
 
       - name: Test NSS package selection
         run: |
+          python3 -B tests/ax6-nss-selection.py
           bash tests/ax6-nss-packages.sh
           bash tests/ax6-stock-nss.sh
 

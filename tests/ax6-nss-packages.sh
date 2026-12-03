@@ -5,6 +5,10 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export NSS_TEST_ROOT="$tmp"
 export NSS_TEST_REPO="$repo"
+if ! python3 --version >/dev/null 2>&1; then
+    python3() { python "$@"; }
+    export -f python3
+fi
 
 git() {
     local dest name
@@ -41,6 +45,10 @@ make() {
     fi
     if [[ -n ${NSS_TEST_DROP_PACKAGE:-} ]]; then
         sed -i "/^CONFIG_PACKAGE_${NSS_TEST_DROP_PACKAGE}=/d" .config
+    fi
+    if [[ -n ${NSS_TEST_EXTRA_PACKAGE:-} ]]; then
+        sed -i "/^# CONFIG_PACKAGE_${NSS_TEST_EXTRA_PACKAGE} is not set$/d" .config
+        printf 'CONFIG_PACKAGE_%s=y\n' "$NSS_TEST_EXTRA_PACKAGE" >> .config
     fi
 }
 curl() {
@@ -80,6 +88,13 @@ prepare_source() {
     chmod +x "$src/scripts/feeds"
     printf 'src-git packages fixture\n' > "$src/feeds.conf.default"
     printf 'CONFIG_EASYTIER_INCLUDE_WEBCONSOLE=y\n' > "$src/.config"
+    for package in luci-app-oaf luci-app-smartdns smartdns sing-box \
+        shadowsocks-rust-sslocal tcpdump coremark kmod-usb3; do
+        printf 'Package: %s\n' "$package" >> "$src/tmp/.packageinfo"
+        printf 'CONFIG_PACKAGE_%s=y\n' "$package" >> "$src/.config"
+    done
+    printf 'CONFIG_DEFAULT_kmod-usb3=y\nCONFIG_CCACHE=y\nCONFIG_ATH11K_NSS_WIFI=y\n' >> "$src/.config"
+    printf 'CONFIG_PACKAGE_luci-app-passwall_INCLUDE_SingBox=y\n' >> "$src/.config"
     PROFILE=redmi_ax6-stock
     CUSTOM_PACKAGES=
     source "$repo/shell/apk-custom-packages.sh"
@@ -102,6 +117,18 @@ for package in easytier luci-app-passwall luci-i18n-passwall-zh-cn \
 done
 ! grep -q easytier-noweb "$tmp/output/project-packages.txt"
 ! grep -Fxq CONFIG_EASYTIER_INCLUDE_WEBCONSOLE=y "$tmp/good/source/.config"
+for package in luci-app-oaf luci-app-smartdns smartdns sing-box \
+    shadowsocks-rust-sslocal tcpdump coremark; do
+    grep -Fxq "# CONFIG_PACKAGE_$package is not set" "$tmp/good/source/.config"
+done
+for package in kmod-usb3 kmod-nss-wifi-drv nss-firmware-ipq807x \
+    qca-ppe-qos luci-app-qca-ppe-qos luci-app-wol luci-app-upnp; do
+    grep -Fxq "CONFIG_PACKAGE_$package=y" "$tmp/good/source/.config"
+done
+grep -Fxq CONFIG_CCACHE=y "$tmp/good/source/.config"
+grep -Fxq CONFIG_ATH11K_NSS_WIFI=y "$tmp/good/source/.config"
+grep -Fxq '# CONFIG_PACKAGE_luci-app-passwall_INCLUDE_SingBox is not set' "$tmp/good/source/.config"
+grep -Fxq CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray=y "$tmp/good/source/.config"
 test -s "$tmp/good/source/files/usr/bin/shadowquic"
 test -f "$tmp/good/nss-project/feed/luci-app-easytier/version.mk"
 test -f "$tmp/good/nss-project/feed/luci-app-bandix/bandix/Makefile"
@@ -132,4 +159,12 @@ if NSS_TEST_DROP_PACKAGE=kmod-tutuicmptunnel bash "$repo/shell/prepare-ax6-nss-p
     exit 1
 fi
 grep -Fq 'Package not selected by NSS defconfig: kmod-tutuicmptunnel' "$tmp/failure.log"
+
+prepare_source "$tmp/extra/source"
+if NSS_TEST_EXTRA_PACKAGE=sing-box bash "$repo/shell/prepare-ax6-nss-packages.sh" \
+    "$tmp/extra/source" "$tmp/extra-output" > "$tmp/extra.log" 2>&1; then
+    echo "Unexpected proxy core was accepted" >&2
+    exit 1
+fi
+grep -Fq 'Unrequested NSS applications/cores: sing-box' "$tmp/extra.log"
 echo "AX6 NSS source package integration tests passed"
