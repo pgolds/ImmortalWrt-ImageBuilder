@@ -4,6 +4,7 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export NSS_TEST_ROOT="$tmp"
+export NSS_TEST_REPO="$repo"
 
 git() {
     local dest name
@@ -14,7 +15,7 @@ git() {
                 cp -a "$NSS_TEST_ROOT/small" "$dest"
             else
                 mkdir -p "$dest"
-                printf 'include $(TOPDIR)/rules.mk\nPKG_SOURCE_VERSION:=HEAD\n' > "$dest/Makefile"
+                cp "$NSS_TEST_REPO/tests/fixtures/tutuicmptunnel-configure.mk" "$dest/Makefile"
             fi
             ;;
         ls-remote) printf '%040d\tHEAD\n' 1 ;;
@@ -106,6 +107,23 @@ test -f "$tmp/good/nss-project/feed/luci-app-easytier/version.mk"
 test -f "$tmp/good/nss-project/feed/luci-app-bandix/bandix/Makefile"
 test -d "$tmp/good/nss-project/replaced/package_custom_luci-app-passwall"
 grep -Fxq 'install -f -a -p nssproject' "$tmp/feeds.log"
+
+# Expand the real Configure macro with GNU make, including the failing ccache case.
+mkdir -p "$tmp/toolchain"
+touch "$tmp/toolchain/rules.mk"
+for cache in y ''; do
+    configured=$(command make -s -n \
+        -f "$tmp/good/nss-project/feed/tutuicmptunnel/Makefile" \
+        --eval=$'configure:\n\t$(Build/Configure)' configure \
+        TOPDIR="$tmp/toolchain" PKG_BUILD_DIR=/build/tutuicmptunnel \
+        TARGET_CC="${cache:+ccache }aarch64-openwrt-linux-musl-gcc" \
+        TARGET_CC_NOCACHE=aarch64-openwrt-linux-musl-gcc \
+        STAGING_DIR_HOST=/staging/host CONFIG_CCACHE="$cache")
+    grep -Fq -- '-DCMAKE_C_COMPILER="aarch64-openwrt-linux-musl-gcc"' <<< "$configured"
+    launcher=
+    [[ -z $cache ]] || launcher=/staging/host/bin/ccache
+    grep -Fq -- "-DCMAKE_C_COMPILER_LAUNCHER=\"$launcher\"" <<< "$configured"
+done
 
 prepare_source "$tmp/missing/source"
 if NSS_TEST_DROP_PACKAGE=kmod-tutuicmptunnel bash "$repo/shell/prepare-ax6-nss-packages.sh" \

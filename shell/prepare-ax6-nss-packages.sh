@@ -88,6 +88,12 @@ tutu_ref=$(git ls-remote https://github.com/hrimfaxi/tutuicmptunnel-kmod.git HEA
 [[ $tutu_ref =~ ^[0-9a-f]{40}$ ]]
 sed -i "s/^PKG_SOURCE_VERSION:=HEAD$/PKG_SOURCE_VERSION:=$tutu_ref/" "$feed/tutuicmptunnel/Makefile"
 grep -Fxq "PKG_SOURCE_VERSION:=$tutu_ref" "$feed/tutuicmptunnel/Makefile"
+# CMake requires a compiler executable, not TARGET_CC's "ccache gcc" command.
+grep -Fq -- '-DCMAKE_C_COMPILER="$(TARGET_CC)"' "$feed/tutuicmptunnel/Makefile" || {
+    echo "Unsupported tutuicmptunnel CMake compiler configuration." >&2; exit 1;
+}
+sed -i 's|-DCMAKE_C_COMPILER="$(TARGET_CC)"|-DCMAKE_C_COMPILER="$(TARGET_CC_NOCACHE)" -DCMAKE_C_COMPILER_LAUNCHER="$(if $(CONFIG_CCACHE),$(STAGING_DIR_HOST)/bin/ccache)"|' \
+    "$feed/tutuicmptunnel/Makefile"
 cp -a "$repo/package/luci-app-tutuicmptunnel" "$feed/"
 printf 'tutuicmptunnel-recipe %s\ntutuicmptunnel-kmod %s\n' \
     "$(git -C "$feed/tutuicmptunnel" rev-parse HEAD)" "$tutu_ref" >> "$output/project-sources.txt"
