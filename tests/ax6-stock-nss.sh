@@ -53,6 +53,8 @@ mkdir -p "$tmp/target"
 image="$tmp/target/immortalwrt-test-redmi_ax6-stock-squashfs-sysupgrade.bin"
 manifest="$tmp/target/immortalwrt-test-redmi_ax6-stock.manifest"
 reject collect "$tmp/target" "$tmp/output"
+grep -Fq 'Stock sysupgrade images found: 0' "$tmp/rejected.log"
+test -f "$tmp/output/target-files.txt"
 printf 'fixture\n' > "$image"
 for package in kmod-nss-wifi-drv nss-firmware-ipq807x \
     ath11k-firmware-ipq8074-ddwrt qca-ppe-qos; do
@@ -60,6 +62,19 @@ for package in kmod-nss-wifi-drv nss-firmware-ipq807x \
 done
 bash "$script" collect "$tmp/target" "$tmp/output"
 (cd "$tmp/output" && sha256sum -c SHA256SUMS)
+# Full source builds emit IMG_PREFIX.manifest without a device suffix.
+generic_manifest="$tmp/target/immortalwrt-test.manifest"
+mv "$manifest" "$generic_manifest"
+bash "$script" collect "$tmp/target" "$tmp/generic-output"
+cmp "$generic_manifest" "$tmp/generic-output/$(basename "$manifest")"
+(cd "$tmp/generic-output" && sha256sum -c SHA256SUMS)
+# Never substitute a manifest from a different build.
+mv "$generic_manifest" "$tmp/target/other-build.manifest"
+reject collect "$tmp/target" "$tmp/output"
+mv "$tmp/target/other-build.manifest" "$manifest"
+cp "$image" "$tmp/target/other-redmi_ax6-stock-squashfs-sysupgrade.bin"
+reject collect "$tmp/target" "$tmp/output"
+rm "$tmp/target/other-redmi_ax6-stock-squashfs-sysupgrade.bin"
 printf 'tutuicmptunnel\nluci-app-tutuicmptunnel\nudp2raw-tunnel\nluci-app-udp2raw\n' > "$tmp/project-packages.txt"
 for package in tutuicmptunnel luci-app-tutuicmptunnel udp2raw-tunnel luci-app-udp2raw; do
     printf '%s - 1.0\n' "$package" >> "$manifest"

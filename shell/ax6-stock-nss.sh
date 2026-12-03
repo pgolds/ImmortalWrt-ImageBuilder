@@ -51,25 +51,36 @@ case "${1:-}" in
     collect)
         target=${2:?Missing target output directory}
         output=${3:?Missing artifact directory}
+        mkdir -p "$output"
+        [[ -d $target ]] || fail "Target output directory does not exist: $target"
+        find "$target" -maxdepth 1 -type f -printf '%f (%s bytes)\n' |
+            sort | tee "$output/target-files.txt"
         shopt -s nullglob
         images=("$target/"*-redmi_ax6-stock-squashfs-sysupgrade.bin)
-        manifests=("$target/"*-redmi_ax6-stock.manifest)
-        [[ ${#images[@]} == 1 && ${#manifests[@]} == 1 ]] ||
-            fail "Expected exactly one stock sysupgrade image and manifest"
+        [[ ${#images[@]} == 1 ]] ||
+            fail "Stock sysupgrade images found: ${#images[@]} (expected 1); see $output/target-files.txt"
+        prefix=${images[0]%-redmi_ax6-stock-squashfs-sysupgrade.bin}
+        manifest="$prefix-redmi_ax6-stock.manifest"
+        if [[ ! -f $manifest ]]; then
+            # Full source builds use IMG_PREFIX.manifest, unlike ImageBuilder.
+            manifest="$prefix.manifest"
+        fi
+        [[ -f $manifest ]] || fail "No matching device or target manifest for ${images[0]}"
+        echo "AX6 stock NSS: using manifest ${manifest##*/}"
         for package in kmod-nss-wifi-drv nss-firmware-ipq807x \
             ath11k-firmware-ipq8074-ddwrt qca-ppe-qos; do
-            grep -Eq "^${package} - " "${manifests[0]}" ||
+            grep -Eq "^${package} - " "$manifest" ||
                 fail "Missing acceleration package in manifest: $package"
         done
         if [[ -n ${4:-} ]]; then
             while read -r package; do
-                awk -v name="$package" '$1 == name && $2 == "-" { found=1 } END { exit !found }' "${manifests[0]}" ||
+                awk -v name="$package" '$1 == name && $2 == "-" { found=1 } END { exit !found }' "$manifest" ||
                     fail "Missing project package in manifest: $package"
             done < "$4"
         fi
         [[ -s ${images[0]} ]] || fail "Empty stock image"
-        mkdir -p "$output"
-        cp "${images[0]}" "${manifests[0]}" "$output/"
+        cp "${images[0]}" "$output/"
+        cp "$manifest" "$output/$(basename "$prefix")-redmi_ax6-stock.manifest"
         (
             cd "$output"
             sha256sum -- *-redmi_ax6-stock-squashfs-sysupgrade.bin \

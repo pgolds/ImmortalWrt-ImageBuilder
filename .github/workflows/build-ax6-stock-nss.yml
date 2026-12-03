@@ -41,7 +41,9 @@ jobs:
         run: python3 tests/ax6-nss-wifi.py
 
       - name: Test NSS package selection
-        run: bash tests/ax6-nss-packages.sh
+        run: |
+          bash tests/ax6-nss-packages.sh
+          bash tests/ax6-stock-nss.sh
 
       - name: Checkout ZqinKing build scripts
         uses: actions/checkout@v4
@@ -115,7 +117,7 @@ jobs:
         run: |
           bash shell/ax6-stock-nss.sh collect \
             nss-upstream/action_build/bin/targets/qualcommax/ipq807x nss-output \
-            nss-output/project-packages.txt
+            nss-output/project-packages.txt 2>&1 | tee nss-output/collect.log
           images=(nss-output/*-redmi_ax6-stock-squashfs-sysupgrade.bin)
           mapfile -t roots < <(tar -tf "${images[0]}" | awk '/^sysupgrade-[^/]+\/root$/')
           test "${#roots[@]}" = 1

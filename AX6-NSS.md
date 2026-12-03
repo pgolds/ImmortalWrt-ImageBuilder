@@ -63,6 +63,12 @@ ImageBuilder 工作流，仅供 **Redmi AX6 (stock layout)**。
 - `SHA256SUMS`、`build.config`、`source-revisions.txt`、
   `project-packages.txt`、`project-sources.txt`；构建日志放在 artifact。
 
+完整源码构建的目标级 `IMG_PREFIX.manifest` 也可作为收集输入；
+仅接受与 stock 镜像前缀一致的文件，校验后统一以设备专属文件名发布。
+它是目标级包清单，不是从镜像内提取的逐设备清单。
+artifact 中的 `target-files.txt` 和 `collect.log` 记录实际产物名称及收集过程；
+找不到唯一的 stock 镜像时仍会拒绝发布。
+
 工作流会拒绝非 stock 配置、缺少 NSS/PPE 或项目所选包的 manifest、
 空镜像或缺少镜像；检查通过后才会创建 Release。
 构建失败也会尽可能上传诊断日志。
