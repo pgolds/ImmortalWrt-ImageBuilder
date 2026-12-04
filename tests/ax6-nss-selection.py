@@ -121,6 +121,34 @@ class SelectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "nss-firmware-ipq807x"):
             self.run_policy("check")
 
+    def test_vantage_translation_selects_theme_not_application(self):
+        self.selected.write_text("luci-i18n-vantage-theme-zh-cn\n")
+        self.run_policy()
+        text = self.config.read_text()
+        self.assertIn("CONFIG_PACKAGE_luci-theme-vantage=y\n", text)
+        self.assertNotIn("CONFIG_PACKAGE_luci-app-vantage-theme", text)
+        self.run_policy("check")
+
+    def test_only_selected_theme_survives_platform_defaults(self):
+        with (self.root / "tmp/.packageinfo").open("a") as output:
+            output.write("\nPackage: luci-theme-argon\nPackage: luci-theme-bootstrap\n")
+        with self.config.open("a") as output:
+            output.write(
+                "CONFIG_DEFAULT_luci-theme-argon=y\n"
+                "CONFIG_PACKAGE_luci-theme-argon=y\n"
+                "CONFIG_PACKAGE_luci-theme-bootstrap=y\n"
+            )
+        self.selected.write_text("luci-theme-vantage\n")
+        self.run_policy()
+        text = self.config.read_text()
+        for theme in ("argon", "bootstrap"):
+            self.assertIn(f"# CONFIG_PACKAGE_luci-theme-{theme} is not set\n", text)
+        self.run_policy("check")
+        with self.config.open("a") as output:
+            output.write("CONFIG_PACKAGE_luci-theme-argon=y\n")
+        with self.assertRaisesRegex(ValueError, "luci-theme-argon"):
+            self.run_policy("check")
+
 
 if __name__ == "__main__":
     unittest.main()

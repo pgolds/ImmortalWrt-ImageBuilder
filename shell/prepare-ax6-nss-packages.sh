@@ -14,7 +14,7 @@ CUSTOM_PACKAGES=
 source "$repo/shell/apk-custom-packages.sh"
 declare -A selected=()
 for package in curl luci luci-i18n-base-zh-cn luci-i18n-firewall-zh-cn \
-    luci-theme-argon luci-app-argon-config luci-i18n-argon-config-zh-cn \
+    luci-theme-vantage luci-i18n-vantage-theme-zh-cn \
     luci-i18n-package-manager-zh-cn luci-i18n-ttyd-zh-cn openssh-sftp-server \
     $CUSTOM_PACKAGES tutuicmptunnel kmod-tutuicmptunnel luci-app-tutuicmptunnel \
     udp2raw-tunnel luci-app-udp2raw; do

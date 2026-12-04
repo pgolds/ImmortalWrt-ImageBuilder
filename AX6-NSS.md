@@ -45,6 +45,8 @@ ImageBuilder 工作流，仅供 **Redmi AX6 (stock layout)**。
 - 默认包含 Bandix、Lucky、MosDNS、Passwall 及所选核心、EasyTier 等；
   修改清单可同步调整 NSS 版的插件选择。清除上游继承的可选包选择后，
   保留平台默认硬件包，再启用项目包、翻译对应的主插件及其依赖。
+- NSS 版仅保留 Vantage 主题及中文包，不包含 Argon、Argon 配置插件或
+  Bootstrap；沿用上游 LuCI 对 Vantage 的主题依赖，不额外启用 Vantage dashboard。
 - 额外保留 NSS 固件、无线 NSS 驱动、PPE QoS 及其管理页面；
   不保留上游额外启用的 OAF、PBR、NetWiz、SmartDNS、VLMCSd 等应用。
   Passwall 的可选核心只按项目清单启用，避免默认选项重新带入

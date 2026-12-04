@@ -89,7 +89,9 @@ prepare_source() {
     printf 'src-git packages fixture\n' > "$src/feeds.conf.default"
     printf 'CONFIG_EASYTIER_INCLUDE_WEBCONSOLE=y\n' > "$src/.config"
     for package in luci-app-oaf luci-app-smartdns smartdns sing-box \
-        shadowsocks-rust-sslocal tcpdump coremark kmod-usb3; do
+        shadowsocks-rust-sslocal tcpdump coremark kmod-usb3 \
+        luci-theme-argon luci-theme-bootstrap luci-app-argon-config \
+        luci-i18n-argon-config-zh-cn; do
         printf 'Package: %s\n' "$package" >> "$src/tmp/.packageinfo"
         printf 'CONFIG_PACKAGE_%s=y\n' "$package" >> "$src/.config"
     done
@@ -99,7 +101,7 @@ prepare_source() {
     CUSTOM_PACKAGES=
     source "$repo/shell/apk-custom-packages.sh"
     for package in curl luci luci-i18n-base-zh-cn luci-i18n-firewall-zh-cn \
-        luci-theme-argon luci-app-argon-config luci-i18n-argon-config-zh-cn \
+        luci-theme-vantage luci-i18n-vantage-theme-zh-cn \
         luci-i18n-package-manager-zh-cn luci-i18n-ttyd-zh-cn openssh-sftp-server \
         $CUSTOM_PACKAGES; do
         case $package in bandix|luci-app-bandix|luci-i18n-bandix-zh-cn) continue ;; esac
@@ -118,13 +120,17 @@ done
 ! grep -q easytier-noweb "$tmp/output/project-packages.txt"
 ! grep -Fxq CONFIG_EASYTIER_INCLUDE_WEBCONSOLE=y "$tmp/good/source/.config"
 for package in luci-app-oaf luci-app-smartdns smartdns sing-box \
-    shadowsocks-rust-sslocal tcpdump coremark; do
+    shadowsocks-rust-sslocal tcpdump coremark luci-theme-argon \
+    luci-theme-bootstrap luci-app-argon-config luci-i18n-argon-config-zh-cn; do
     grep -Fxq "# CONFIG_PACKAGE_$package is not set" "$tmp/good/source/.config"
 done
 for package in kmod-usb3 kmod-nss-wifi-drv nss-firmware-ipq807x \
-    qca-ppe-qos luci-app-qca-ppe-qos luci-app-wol luci-app-upnp; do
+    qca-ppe-qos luci-app-qca-ppe-qos luci-app-wol luci-app-upnp \
+    luci-theme-vantage luci-i18n-vantage-theme-zh-cn; do
     grep -Fxq "CONFIG_PACKAGE_$package=y" "$tmp/good/source/.config"
 done
+! grep -q argon "$tmp/output/project-packages.txt"
+! grep -q 'CONFIG_PACKAGE_luci-app-vantage-theme' "$tmp/good/source/.config"
 grep -Fxq CONFIG_CCACHE=y "$tmp/good/source/.config"
 grep -Fxq CONFIG_ATH11K_NSS_WIFI=y "$tmp/good/source/.config"
 grep -Fxq '# CONFIG_PACKAGE_luci-app-passwall_INCLUDE_SingBox is not set' "$tmp/good/source/.config"

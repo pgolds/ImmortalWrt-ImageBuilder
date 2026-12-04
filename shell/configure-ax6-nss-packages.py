@@ -43,12 +43,15 @@ def configure(mode, source, selection, recipe):
         "luci-app-" + name[len("luci-i18n-"):-len("-zh-cn")]
         for name in list(selected)
         if name.startswith("luci-i18n-") and name.endswith("-zh-cn")
-        and name != "luci-i18n-base-zh-cn"
+        and name not in {"luci-i18n-base-zh-cn", "luci-i18n-vantage-theme-zh-cn"}
     )
+    if "luci-i18n-vantage-theme-zh-cn" in selected:
+        selected.add("luci-theme-vantage")
     packages = set(re.findall(
         r"^Package: (\S+)$", (source / "tmp/.packageinfo").read_text(), re.M,
     ))
     defaults = set(re.findall(r"^CONFIG_DEFAULT_(.+)=y$", text, re.M)) & packages
+    defaults = {name for name in defaults if not name.startswith("luci-theme-")}
     allowed = selected | defaults | NSS_PACKAGES | {
         "default-settings", "default-settings-chn", "ipq-wifi-redmi_ax6",
         "luci-app-firewall",
@@ -85,7 +88,8 @@ def configure(mode, source, selection, recipe):
         return
     active = set(re.findall(r"^CONFIG_PACKAGE_(.+)=y$", text, re.M)) & (packages | allowed)
     unexpected = {
-        name for name in active - allowed if name.startswith("luci-app-")
+        name for name in active - allowed
+        if name.startswith(("luci-app-", "luci-theme-"))
     }
     unexpected.update(
         name for names in CORES.values() for name in names & active
