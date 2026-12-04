@@ -15,7 +15,7 @@ curl() {
             *) shift ;;
         esac
     done
-    [[ "$url" == https://github.com/spongebob888/shadowquic/releases/download/v0.4.14/shadowquic-aarch64-linux-musl ]] || return 1
+    [[ "$url" == https://github.com/spongebob888/shadowquic/releases/download/v0.4.15/shadowquic-aarch64-linux-musl ]] || return 1
     echo download >> "$SHADOWQUIC_TEST_WORK/downloads"
     [[ "${SHADOWQUIC_TEST_FAIL_DOWNLOAD:-0}" == 0 ]] || return 22
     if [[ -n "${SHADOWQUIC_TEST_BINARY:-}" ]]; then
@@ -31,7 +31,7 @@ sha256sum() {
     fi
     local checksum file
     read -r checksum file
-    [[ "$checksum" == ebe041c61ce74ac80a09ec3d05aea12a929ab201a78b5a9e7763ec86f4a79f2b ]]
+    [[ "$checksum" == 1a877cb248cf033fc5076a08e814b675a267f24cb0a82fc5598332a6a1588f55 ]]
     [[ "$(cat "$file")" == 'binary fixture' ]]
     [[ "${SHADOWQUIC_TEST_BAD_CHECKSUM:-0}" == 0 ]]
 }

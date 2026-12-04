@@ -65,7 +65,7 @@ sha256sum() {
     if [[ ${1:-} == -c ]]; then
         local hash file
         read -r hash file
-        [[ $hash == ebe041c61ce74ac80a09ec3d05aea12a929ab201a78b5a9e7763ec86f4a79f2b ]]
+        [[ $hash == 1a877cb248cf033fc5076a08e814b675a267f24cb0a82fc5598332a6a1588f55 ]]
         [[ $(cat "$file") == 'shadowquic fixture' ]]
     else
         command sha256sum "$@"

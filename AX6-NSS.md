@@ -57,7 +57,7 @@ ImageBuilder 工作流，仅供 **Redmi AX6 (stock layout)**。
   `luci-app-tutuicmptunnel`、udp2raw 及其 LuCI 均在同一 NSS 源码树编译。
   tutuicmptunnel 的 CMake 配置将交叉编译器与 ccache launcher 分开传入，
   避免将 `ccache gcc` 整串误识别为编译器文件名；不关闭全局 ccache。
-- ShadowQUIC 沿用现有 v0.4.14 下载和 SHA-256 校验，
+- ShadowQUIC 使用 v0.4.15 下载和 SHA-256 校验，
   放入 `/usr/bin/shadowquic`，并检查其进入最终 rootfs。
 
 不会下载官方 25.12 SDK 或导入旧 IPK/APK；全部包由本次源码构建解决依赖。

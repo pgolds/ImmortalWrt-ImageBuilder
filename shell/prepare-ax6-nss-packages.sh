@@ -135,5 +135,5 @@ make defconfig
 python3 "$repo/shell/configure-ax6-nss-packages.py" check "$source_tree" \
     "$output/project-packages.txt" "$feed/luci-app-passwall/Makefile"
 bash "$repo/shell/prepare-shadowquic.sh" "$PROFILE" "$source_tree/files"
-printf 'shadowquic v0.4.14 sha256=%s\n' \
+printf 'shadowquic v0.4.15 sha256=%s\n' \
     "$(sha256sum files/usr/bin/shadowquic | awk '{print $1}')" >> "$output/project-sources.txt"

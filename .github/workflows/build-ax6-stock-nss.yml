@@ -12,7 +12,7 @@ on:
         description: "VIKINGYFY/immortalwrt owrt commit, tag or branch"
         type: string
         required: true
-        default: f916023909726d51d5fd4ec1ff840e35f5a98f1c
+        default: b947ebeb6e501bc6fce2a0e05407bc836b573bcf
 
 permissions:
   contents: write
