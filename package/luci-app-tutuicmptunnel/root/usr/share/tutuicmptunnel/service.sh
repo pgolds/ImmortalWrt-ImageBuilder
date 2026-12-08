@@ -60,7 +60,7 @@ tutu_validate_peer() {
 }
 
 tutu_apply_peer() {
-	local section="$1" enabled uid address port xor_key icmp_id
+	local section="$1" enabled uid address port xor_key icmp_id result
 	[ "$tutu_invalid" = 0 ] || return 0
 	config_get_bool enabled "$section" enabled 0
 	[ "$enabled" = 1 ] || return 0
@@ -73,7 +73,13 @@ tutu_apply_peer() {
 	[ "$tutu_role" != server ] || set -- "$@" icmp-id "$icmp_id"
 	[ -z "$xor_key" ] || set -- "$@" xor "$xor_key"
 	# Use argv, not shell evaluation or the controller's script interpreter.
-	"$tutu_ctl" "$@" >> "$TUTU_STATE_DIR/last.log" 2>&1 || tutu_invalid=1
+	if "$tutu_ctl" "$@" >> "$TUTU_STATE_DIR/last.log" 2>&1; then
+		return 0
+	else
+		result=$?
+		tutu_invalid=1
+		tutu_error "Peer configuration failed ($section, exit $result)."
+	fi
 }
 
 tutu_stop() {
@@ -101,7 +107,7 @@ tutu_stop() {
 }
 
 tutu_start() {
-	local enabled iface
+	local enabled iface result
 	: > "$TUTU_STATE_DIR/last.log"
 	config_load tutuicmptunnel || { tutu_error "Cannot load UCI configuration."; return 1; }
 	config_get_bool enabled main enabled 0
@@ -152,7 +158,17 @@ tutu_start() {
 	set -- "$tutu_role"
 	[ "$tutu_role" != server ] || set -- "$@" max-age "$tutu_age"
 	tutu_invalid=0
-	"$tutu_ctl" "$@" >> "$TUTU_STATE_DIR/last.log" 2>&1 || tutu_invalid=1
+	# A freshly reloaded module already has client mode and a valid timeout.
+	if [ "$tutu_backend:$tutu_role" = kmod:client ]; then
+		printf '%s\n' 'Using the freshly loaded module default client mode.' >> "$TUTU_STATE_DIR/last.log"
+	elif "$tutu_ctl" "$@" >> "$TUTU_STATE_DIR/last.log" 2>&1; then
+		:
+	else
+		result=$?
+		tutu_error "Backend role setup failed ($tutu_role, exit $result)."
+		tutu_stop
+		return 1
+	fi
 	config_foreach tutu_apply_peer peer
 	if [ "$tutu_invalid" != 0 ]; then
 		tutu_error "Backend configuration failed."

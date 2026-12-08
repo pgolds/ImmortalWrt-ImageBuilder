@@ -75,8 +75,14 @@ msgstr "ICMP ID"
 msgid "XOR Key (hex)"
 msgstr "XOR 密钥（十六进制）"
 
-msgid "Use 2 to 128 hexadecimal characters, in pairs."
-msgstr "请输入 2 至 128 个十六进制字符，长度须为偶数。"
+msgid "Use only hexadecimal characters (0-9, A-F)."
+msgstr "仅允许十六进制字符 0-9、A-F（不区分大小写）。"
+
+msgid "Use an even number of characters (two per byte), e.g. a1 or 0f."
+msgstr "字符个数须为偶数，每两个字符表示一个字节，例如 a1 或 0f；并非密钥数值须为偶数。"
+
+msgid "Use at most 128 hexadecimal characters (64 bytes)."
+msgstr "最多允许 128 个十六进制字符（64 字节）。"
 
 msgid "Configuration applied"
 msgstr "配置已应用"

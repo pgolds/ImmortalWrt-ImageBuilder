@@ -11,6 +11,7 @@ const writes = [];
 class Section {
 	option(type, name) {
 		const o = {
+			type,
 			dependencies: [], choices: [],
 			depends(...args) { this.dependencies.push(args); },
 			value(...args) { this.choices.push(args); },
@@ -32,8 +33,18 @@ function loadView(name, globals) {
 	});
 }
 const available = { kmod_available: true, bpf_available: false };
+function DeviceSelect() {}
+DeviceSelect.prototype.renderWidget = function(section, index, value) {
+	return { optional: this.optional || this.rmempty, value };
+};
+const inputAttributes = {};
+function Value() {}
+Value.prototype.renderWidget = function() {
+	return { querySelector: () => ({ setAttribute(name, value) { inputAttributes[name] = value; } }) };
+};
 const formView = loadView('config', {
-	form: { Map: FormMap },
+	form: { Map: FormMap, Value },
+	widgets: { DeviceSelect },
 	uci: { set(...args) { writes.push(args); } }
 });
 
@@ -55,7 +66,7 @@ function find(node, predicate) {
 }
 
 (async () => {
-	await formView.render([null, [{ getName: () => 'eth0' }], available]);
+	await formView.render([null, ['eth0', 'br-lan', 'pppoe-wan', 'eth1.10', 'lo'].map(name => ({ getName: () => name })), available]);
 	for (const name of ['max_age', 'uid', 'port', 'icmp_id']) {
 		assert.match(options.get(name).datatype, /^and\(uinteger,range\(/);
 		options.get(name).write('peer1', '042');
@@ -63,15 +74,39 @@ function find(node, predicate) {
 	}
 	assert.equal(options.get('port').datatype, 'and(uinteger,range(1,65535))');
 	assert.equal(options.get('interfaces').validate('main', 'eth0'), true);
-	assert.notEqual(options.get('interfaces').validate('main', 'eth0;reboot'), true);
+	const interfaces = options.get('interfaces');
+	assert.equal(interfaces.type, DeviceSelect);
+	assert.equal(interfaces.multiple, true);
+	assert.equal(interfaces.noaliases, true);
+	assert.equal(interfaces.nocreate, true);
+	assert.equal(interfaces.rmempty, false);
+	const originalOptional = interfaces.optional;
+	const deviceWidget = interfaces.renderWidget('main', 0, ['br-lan']);
+	assert.equal(deviceWidget.optional, true, 'Allow deselecting the last device while editing.');
+	assert.equal(interfaces.optional, originalOptional, 'Keep the form field required when saving.');
+	const originalRender = DeviceSelect.prototype.renderWidget;
+	DeviceSelect.prototype.renderWidget = () => { throw new Error('Render failed'); };
+	assert.throws(() => interfaces.renderWidget('main', 0, ['br-lan']), /Render failed/);
+	assert.equal(interfaces.optional, originalOptional);
+	DeviceSelect.prototype.renderWidget = originalRender;
+	for (const devices of [['eth0'], ['br-lan', 'eth1.10'], ['br-lan', 'pppoe-wan'], ['pppoe-wan']])
+		assert.equal(interfaces.validate('main', devices), true);
+	for (const devices of ['', [], null, ['lo'], ['eth0', 'missing'], 'eth0;reboot'])
+		assert.notEqual(interfaces.validate('main', devices), true);
 	assert.equal(options.get('backend').validate.call({ map: new FormMap() }, 'main', 'kmod'), true);
 	assert.notEqual(options.get('backend').validate.call({ map: new FormMap() }, 'main', 'bpf'), true);
 	assert.equal(options.get('xor_key').password, true);
+	assert.equal(options.get('xor_key').datatype, 'string');
+	assert.equal(options.get('xor_key').rmempty, true);
+	options.get('xor_key').renderWidget('peer1', 0, '00a1');
+	assert.equal(inputAttributes.inputmode, 'text');
 	assert.equal(options.get('xor_key').dependencies[0][0], 'tutuicmptunnel.main.backend');
-	for (const key of ['', 'aAbB', 'ff'.repeat(64)])
+	for (const key of ['', 'ab', 'FF', '0f', 'a1', '00a1', 'aAbB', 'ff'.repeat(64)])
 		assert.equal(options.get('xor_key').validate('peer1', key), true);
-	for (const key of ['a', 'zz', 'ff'.repeat(65), 'aa;reboot'])
+	for (const key of ['a', 'abc', '12345', 'zz', 'ff'.repeat(65), 'aa;reboot'])
 		assert.notEqual(options.get('xor_key').validate('peer1', key), true);
+	assert.match(options.get('xor_key').validate('peer1', 'abc'), /even number of characters/);
+	assert.match(options.get('xor_key').validate('peer1', 'zz'), /0-9, A-F/);
 	assert.equal(options.get('icmp_id').dependencies[0][0], 'tutuicmptunnel.main.role');
 
 	let writable = true, pollFn, failStatus = false, failAction = false;

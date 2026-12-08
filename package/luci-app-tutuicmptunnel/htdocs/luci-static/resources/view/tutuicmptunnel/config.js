@@ -4,6 +4,7 @@
 'require fs';
 'require network';
 'require uci';
+'require tools.widgets as widgets';
 
 function numberOption(section, name, label, min, max) {
 	var o = section.option(form.Value, name, label);
@@ -51,13 +52,26 @@ return view.extend({
 		o.value('server', _('Server'));
 		o.default = 'client';
 
-		o = s.option(form.DynamicList, 'interfaces', _('Network Devices'));
-		data[1].forEach(function(dev) {
-			if (dev.getName() !== 'lo')
-				o.value(dev.getName());
-		});
+		o = s.option(widgets.DeviceSelect, 'interfaces', _('Network Devices'));
+		o.multiple = true;
+		o.noaliases = true;
+		o.nocreate = true;
+		o.renderWidget = function() {
+			// Allow clearing during editing; the form still requires a device on save.
+			var optional = this.optional;
+			this.optional = true;
+			try {
+				return widgets.DeviceSelect.prototype.renderWidget.apply(this, arguments);
+			}
+			finally {
+				this.optional = optional;
+			}
+		};
 		o.validate = function(section, value) {
-			return data[1].some(function(dev) { return dev.getName() === value; }) ||
+			var devices = Array.isArray(value) ? value : value ? [value] : [];
+			return devices.length > 0 && devices.every(function(name) {
+				return name !== 'lo' && data[1].some(function(dev) { return dev.getName() === name; });
+			}) ||
 				_('Select an existing network device.');
 		};
 		o.depends('enabled', '1');
@@ -100,10 +114,22 @@ return view.extend({
 
 		o = s.option(form.Value, 'xor_key', _('XOR Key (hex)'));
 		o.password = true;
+		o.datatype = 'string';
+		o.rmempty = true;
+		o.renderWidget = function() {
+			var widget = form.Value.prototype.renderWidget.apply(this, arguments);
+			widget.querySelector('input').setAttribute('inputmode', 'text');
+			return widget;
+		};
 		o.depends('tutuicmptunnel.main.backend', 'kmod');
 		o.validate = function(section, value) {
-			return !value || /^(?:[0-9a-fA-F]{2}){1,64}$/.test(value) ||
-				_('Use 2 to 128 hexadecimal characters, in pairs.');
+			if (!value)
+				return true;
+			if (!/^[0-9a-fA-F]+$/.test(value))
+				return _('Use only hexadecimal characters (0-9, A-F).');
+			if (value.length % 2 !== 0)
+				return _('Use an even number of characters (two per byte), e.g. a1 or 0f.');
+			return value.length <= 128 || _('Use at most 128 hexadecimal characters (64 bytes).');
 		};
 
 		return m.render();

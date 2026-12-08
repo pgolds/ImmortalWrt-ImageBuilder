@@ -25,7 +25,7 @@ config_foreach() {
 }
 logger() { printf '%s\n' "$*" >> "$work/syslog"; }
 record() { printf '<%s>' "$@" >> "$work/commands"; printf '\n' >> "$work/commands"; }
-modprobe() { record modprobe "$@"; mkdir -p "$TUTU_MODULE_DIR"; }
+modprobe() { record modprobe "$@"; mkdir -p "$TUTU_MODULE_DIR"; module_role=client; }
 rmmod() {
     record rmmod "$@"
     [[ "${fail_remove:-0}" == 0 ]] || return 1
@@ -33,11 +33,17 @@ rmmod() {
 }
 ktuctl() {
     record ktuctl "$@"
+    # Model the affected controller: explicit client setup sends a zero timeout.
+    if [[ "$1" == client ]]; then return 255; fi
+    if [[ "${fail_role:-0}:$1" == '1:server' ]]; then return 23; fi
+    if [[ "$1" == server ]]; then module_role=server; fi
+    if [[ "$1" == client-add && "$module_role" != client ]]; then return 1; fi
     [[ "${fail_peer:-0}:$1" != '1:client-add' ]]
 }
 tuctl() {
     record tuctl "$@"
     if [[ "$*" == '-n status' ]]; then return "${bpf_existing:-1}"; fi
+    if [[ "${fail_role:-0}:$1" == '1:client' ]]; then return 23; fi
     [[ "${fail_bpf_unload:-0}:$1" != '1:unload' ]]
 }
 json_init() { : > "$work/status-fields"; }
@@ -50,7 +56,7 @@ reset_config() {
         [main.max_age]=60 [peer1.enabled]=1 [peer1.uid]=42
         [peer1.address]=198.51.100.7 [peer1.port]=51820
     )
-    sections=peer1 fail_peer=0 fail_remove=0 fail_bpf_unload=0 bpf_existing=1
+    sections=peer1 fail_peer=0 fail_role=0 fail_remove=0 fail_bpf_unload=0 bpf_existing=1
     : > "$work/commands"
 }
 assert_no_state() { [[ ! -f "$TUTU_STATE_DIR/backend" && ! -f "$TUTU_STATE_DIR/applied" ]]; }
@@ -63,6 +69,7 @@ grep -Fx '<ktuctl><client-add><uid><42><address><198.51.100.7><port><51820><xor>
 tutu_status > "$work/status"
 grep -Fx 'active=1' "$work/status"
 grep -Fx 'module_loaded=1' "$work/status"
+if grep -Fx '<ktuctl><client>' "$work/commands"; then echo "Redundant client mode setup executed." >&2; exit 1; fi
 tutu_stop
 assert_no_state
 [[ ! -d "$TUTU_MODULE_DIR" ]]
@@ -81,6 +88,15 @@ if tutu_start; then echo "Invalid UID accepted." >&2; exit 1; fi
 cfg[main.enabled]=0
 tutu_start
 assert_no_state
+
+reset_config
+cfg[main.role]=server
+tutu_start
+[[ "$module_role" == server ]]
+cfg[main.role]=client
+tutu_start
+[[ "$module_role" == client && -f "$TUTU_STATE_DIR/applied" ]]
+tutu_stop
 
 reset_config
 tutu_start
@@ -119,8 +135,24 @@ cfg[main.role]=server cfg[peer2.uid]=42 cfg[peer2.address]=203.0.113.1
 if tutu_start; then echo "Duplicate server UID accepted." >&2; exit 1; fi
 
 reset_config
+fail_role=1 cfg[main.role]=server
+if tutu_start; then echo "Failed role setup accepted." >&2; exit 1; fi
+grep -Fx 'Backend role setup failed (server, exit 23).' "$TUTU_STATE_DIR/last.log"
+if grep -F '<server-add>' "$work/commands"; then echo "Peers applied after role failure." >&2; exit 1; fi
+assert_no_state
+[[ ! -d "$TUTU_MODULE_DIR" ]]
+
+reset_config
+fail_role=1 cfg[main.backend]=bpf
+if tutu_start; then echo "Failed BPF role setup accepted." >&2; exit 1; fi
+grep -Fx '<tuctl><client>' "$work/commands"
+grep -Fx 'Backend role setup failed (client, exit 23).' "$TUTU_STATE_DIR/last.log"
+assert_no_state
+
+reset_config
 fail_peer=1
 if tutu_start; then echo "Failed controller accepted." >&2; exit 1; fi
+grep -Fx 'Peer configuration failed (peer1, exit 1).' "$TUTU_STATE_DIR/last.log"
 assert_no_state
 [[ ! -d "$TUTU_MODULE_DIR" ]]
 

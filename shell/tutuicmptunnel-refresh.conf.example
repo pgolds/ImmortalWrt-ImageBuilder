@@ -1,0 +1,10 @@
+# Control server running tuctl_server, not the tunnel data port.
+SERVER=''
+SERVER_PORT=3321
+PSK=''
+
+# Match the remote server-add peer settings and the local tunnel configuration.
+TUTU_UID=42
+TUNNEL_PORT=51820
+ICMP_ID=0
+XOR_KEY=''
